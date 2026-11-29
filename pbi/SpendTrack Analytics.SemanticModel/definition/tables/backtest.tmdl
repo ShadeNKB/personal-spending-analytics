@@ -1,0 +1,96 @@
+table backtest
+	lineageTag: 717d50c1-92f7-5bad-8b79-9dadd399819d
+
+	column month
+		dataType: string
+		lineageTag: bad79079-20c0-5940-9c0b-af785e438af1
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 373be559-4836-5ace-b266-8760bef9a1e1
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: 7de7db69-8c2b-5ce7-b9ad-310e46648d85
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 3e414d62-162f-5667-b247-f71dbcaba775
+		summarizeBy: none
+		sourceColumn: predicted
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 3ccb09c7-8978-5ba8-8837-3f16d8031551
+		summarizeBy: none
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column abs_error
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 9b46ea35-08e9-504e-b130-588951d8bcac
+		summarizeBy: none
+		sourceColumn: abs_error
+
+		annotation SummarizationSetBy = Automatic
+
+	column chosen
+		dataType: int64
+		formatString: 0
+		lineageTag: 064daddf-bc15-59ec-b14d-88085fe2cf06
+		summarizeBy: none
+		sourceColumn: chosen
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short =
+			VAR d = DATE ( VALUE ( LEFT ( backtest[month], 4 ) ), VALUE ( RIGHT ( backtest[month], 2 ) ), 1 )
+			RETURN
+			    FORMAT ( d, "mmm" ) & " ’" & FORMAT ( d, "yy" )
+		dataType: string
+		lineageTag: 632a029a-0268-5808-a24c-646af70a03dd
+		summarizeBy: none
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column method_label =
+			UPPER ( LEFT ( backtest[method], 1 ) ) & MID ( backtest[method], 2, 100 )
+		dataType: string
+		lineageTag: 778f28fd-ae32-551b-82bd-8b960a8b3708
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition backtest = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\backtest.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Blanks = Table.TransformColumns ( Promoted, {}, each if _ = "" then null else _ ),
+				    Kept = Table.SelectColumns ( Blanks, {"month", "month_name", "method", "predicted", "actual", "abs_error", "chosen"} ),
+				    Typed = Table.TransformColumnTypes ( Kept, {{"month", type text}, {"month_name", type text}, {"method", type text}, {"predicted", Currency.Type}, {"actual", Currency.Type}, {"abs_error", Currency.Type}, {"chosen", Int64.Type}}, "en-US" )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

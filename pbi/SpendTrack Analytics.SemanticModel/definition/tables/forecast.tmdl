@@ -1,0 +1,88 @@
+table forecast
+	lineageTag: 8211f5ec-1792-59eb-b7a3-3ae73d64789e
+
+	column month
+		dataType: string
+		lineageTag: d9444e2b-6d68-59bf-8b24-ac4fe009c701
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 75090ac7-b2bf-5565-9ae1-6164e4cece7b
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: e047550f-0f39-59fa-93a2-662601379b59
+		summarizeBy: none
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: dab56cb2-9427-55e7-a67a-e34233c4217d
+		summarizeBy: none
+		sourceColumn: forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column low
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 3426d414-fc34-58c1-af55-6f577f8f3dd2
+		summarizeBy: none
+		sourceColumn: low
+
+		annotation SummarizationSetBy = Automatic
+
+	column high
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: fe864f3e-bcf3-52c5-9484-8f6b606673a4
+		summarizeBy: none
+		sourceColumn: high
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: 2d553be1-4167-5b72-9fc8-b3c3bb8e14d8
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short =
+			VAR d = DATE ( VALUE ( LEFT ( forecast[month], 4 ) ), VALUE ( RIGHT ( forecast[month], 2 ) ), 1 )
+			RETURN
+			    FORMAT ( d, "mmm" ) & " ’" & FORMAT ( d, "yy" )
+		dataType: string
+		lineageTag: 87d5e9ee-1a7f-5854-8d81-fbe6c3f03e4f
+		summarizeBy: none
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\forecast.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Blanks = Table.TransformColumns ( Promoted, {}, each if _ = "" then null else _ ),
+				    Kept = Table.SelectColumns ( Blanks, {"month", "month_name", "actual", "forecast", "low", "high", "method"} ),
+				    Typed = Table.TransformColumnTypes ( Kept, {{"month", type text}, {"month_name", type text}, {"actual", Currency.Type}, {"forecast", Currency.Type}, {"low", Currency.Type}, {"high", Currency.Type}, {"method", type text}}, "en-US" )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

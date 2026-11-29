@@ -1,0 +1,28 @@
+table Basis
+	lineageTag: 7ab3ba74-1bf4-5fae-9b23-db9b22b1ecc3
+
+	column Basis
+		dataType: string
+		lineageTag: 3b5df839-35f3-5761-9a3b-195442f116bd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Basis]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 1893baad-2e5a-511d-862c-c2f267102ad1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Basis = calculated
+		mode: import
+		source =
+				DATATABLE ( "Basis", STRING, "Order", INTEGER, { { "Share of buys", 1 }, { "Share of money", 2 } } )

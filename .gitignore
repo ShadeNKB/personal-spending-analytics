@@ -1,0 +1,15 @@
+# Data stays on the machine that made it. Only the budget amounts are part of the repository.
+data/*
+!data/budgets.csv
+data-location.txt
+spendtrack-backup-*.json
+# Invented data from scripts/make_sample_data.py: made on demand, the same on every machine.
+sample/*.json
+*.db-journal
+*.db-wal
+*.db-shm
+*.pbix
+**/.pbi/
+__pycache__/
+*.pyc
+.venv/

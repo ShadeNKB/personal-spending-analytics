@@ -1,0 +1,28 @@
+table Size
+	lineageTag: de243991-49b2-5c36-8111-a52a2dd941b5
+
+	column Group
+		dataType: string
+		lineageTag: 2fc2ac81-20dc-5e84-bdfa-58619d30ade6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 28c32c05-dd9c-5bc3-83e1-2c1ff04a8076
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Size = calculated
+		mode: import
+		source =
+				DATATABLE ( "Group", STRING, "Order", INTEGER, { { "Under S$10", 1 }, { "S$10 to S$45", 2 }, { "S$45 or more", 3 } } )

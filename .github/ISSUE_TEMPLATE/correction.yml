@@ -1,0 +1,18 @@
+name: Correction
+description: A number, a query or a claim looks wrong
+title: '[Correction]: '
+labels: ['bug']
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: 'sql/09_logging_estimate.sql, or page 4 of the report'
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong, and what would be right?
+    validations:
+      required: true

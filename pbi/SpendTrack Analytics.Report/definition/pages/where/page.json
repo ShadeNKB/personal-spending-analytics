@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "where",
+  "displayName": "Where it goes",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "full_months_only",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "full_month"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "dim_date",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "full_month"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "wh_category",
+      "target": "wh_change",
+      "type": "NoFilter"
+    },
+    {
+      "source": "wh_category",
+      "target": "wh_habits",
+      "type": "NoFilter"
+    },
+    {
+      "source": "wh_change",
+      "target": "wh_category",
+      "type": "NoFilter"
+    },
+    {
+      "source": "wh_change",
+      "target": "wh_habits",
+      "type": "NoFilter"
+    },
+    {
+      "source": "wh_habits",
+      "target": "wh_category",
+      "type": "NoFilter"
+    },
+    {
+      "source": "wh_habits",
+      "target": "wh_change",
+      "type": "NoFilter"
+    }
+  ]
+}

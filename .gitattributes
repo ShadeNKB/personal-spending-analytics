@@ -1,0 +1,5 @@
+# Keep LF in the repo and on checkout (scripts write LF; core.autocrlf is on in this Git install).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

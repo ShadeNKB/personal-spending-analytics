@@ -1,0 +1,28 @@
+table Bridge
+	lineageTag: 484c5747-d54d-5c28-9406-4c0465ea6f42
+
+	column Step
+		dataType: string
+		lineageTag: 9029e4b7-fbb2-5a6a-9187-12703e75fe39
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Step]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 8f8fac1c-42e9-518b-967f-85a5be87f931
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bridge = calculated
+		mode: import
+		source =
+				DATATABLE ( "Step", STRING, "Order", INTEGER, { { "Under S$10", 1 }, { "S$10 to S$45", 2 }, { "S$45 or more", 3 } } )

@@ -1,0 +1,150 @@
+table dim_date
+	lineageTag: 84eaee99-bf90-5027-85fc-d2977bcb1406
+	dataCategory: Time
+
+	column day
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isKey
+		lineageTag: 23f4620e-e1e6-502a-8532-769e0b62d728
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 07ec2ad5-1c37-5891-9f86-8d0b5753cb41
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: 55bc8381-0fcd-5d7e-a54a-3eb8ca63a5ca
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 0903da6a-a330-56dd-b3a8-8384f2a3260a
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short
+		dataType: string
+		lineageTag: d0039a17-b2d4-5f74-a317-0cf9e33caad4
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 0a9a0945-d578-5b89-8a3c-8c91b443dff3
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column dow
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d1817d4c-f59d-5dab-8e41-8e61c145b6db
+		summarizeBy: none
+		sourceColumn: dow
+
+		annotation SummarizationSetBy = Automatic
+
+	column dow_name
+		dataType: string
+		lineageTag: 5185d5eb-1099-5761-bad1-38531a03dcfd
+		summarizeBy: none
+		sourceColumn: dow_name
+		sortByColumn: dow
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: int64
+		formatString: 0
+		lineageTag: f41398e4-7b48-5053-8dc8-2d1c6e0b10d1
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 99bbf560-8ba4-5a62-b6be-8ac8a97d374d
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_half
+		dataType: string
+		lineageTag: 0f05cf00-460c-5827-a13a-d39d62b00b7e
+		summarizeBy: none
+		sourceColumn: month_half
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_month
+		dataType: int64
+		formatString: 0
+		lineageTag: dbedc380-bf4c-5efb-a064-d6480ab42467
+		summarizeBy: none
+		sourceColumn: full_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column logging_period
+		dataType: string
+		lineageTag: 89da0f31-d2ec-52fa-a85c-0efa7a391c14
+		summarizeBy: none
+		sourceColumn: logging_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column food_month_flag =
+			VAR m = dim_date[month]
+			VAR b = LOOKUPVALUE ( dim_category[budget_in_force], dim_category[category], "Food & Dining" )
+			VAR food =
+			    SUMX (
+			        FILTER ( fact_entries, fact_entries[category] = "Food & Dining" && fact_entries[flow] = "spend" && RELATED ( dim_date[month] ) = m ),
+			        fact_entries[amount]
+			    )
+			RETURN
+			    dim_date[month_short] & IF ( b > 0 && food > b, " ▲" )
+		dataType: string
+		lineageTag: 6725de96-8734-5b2a-aaf4-6b8b687ea0cd
+		summarizeBy: none
+		sortByColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\dim_date.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Blanks = Table.TransformColumns ( Promoted, {}, each if _ = "" then null else _ ),
+				    Kept = Table.SelectColumns ( Blanks, {"day", "year", "month", "month_name", "month_short", "week_start", "dow", "dow_name", "is_weekend", "day_of_month", "month_half", "full_month", "logging_period"} ),
+				    Typed = Table.TransformColumnTypes ( Kept, {{"day", type date}, {"year", Int64.Type}, {"month", type text}, {"month_name", type text}, {"month_short", type text}, {"week_start", type date}, {"dow", Int64.Type}, {"dow_name", type text}, {"is_weekend", Int64.Type}, {"day_of_month", Int64.Type}, {"month_half", type text}, {"full_month", Int64.Type}, {"logging_period", type text}}, "en-US" )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

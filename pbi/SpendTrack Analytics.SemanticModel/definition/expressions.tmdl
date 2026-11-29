@@ -1,0 +1,4 @@
+expression DataFolder = "C:\path\to\this-repo\data\model" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2c46e2f1-f3ff-5a15-be66-d81bdab79988
+
+	annotation PBI_ResultType = Text

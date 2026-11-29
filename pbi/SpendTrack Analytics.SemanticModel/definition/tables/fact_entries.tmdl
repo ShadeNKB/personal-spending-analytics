@@ -1,0 +1,1272 @@
+table fact_entries
+	lineageTag: 2bcd1fd1-9a94-5a67-9c1b-1f4715b30e2c
+
+	measure Spend =
+			CALCULATE ( SUM ( fact_entries[amount] ), fact_entries[flow] = "spend" )
+			    - CALCULATE ( SUM ( fact_entries[amount] ), fact_entries[flow] = "refund" )
+		formatString: \S$#,0.00
+		displayFolder: 1 Core
+		lineageTag: 769caea0-c9e9-515c-8033-72b3054e2acc
+
+	measure 'Spend (0 if none)' =
+			[Spend] + 0
+		formatString: \S$#,0.00
+		displayFolder: 1 Core
+		lineageTag: 6ce09d71-5969-54d0-91fd-ebbd8ff70d5e
+
+	measure Purchases =
+			CALCULATE ( COUNTROWS ( fact_entries ), fact_entries[flow] = "spend" )
+		formatString: #,0
+		displayFolder: 1 Core
+		lineageTag: 8d32c32d-e3f0-5758-9ecc-a986f8faaf2d
+
+	measure Invested =
+			CALCULATE ( SUM ( fact_entries[amount] ), fact_entries[flow] = "saving" )
+		formatString: \S$#,0.00
+		displayFolder: 1 Core
+		lineageTag: c322e4d6-80a3-55e5-a983-03d8ed345495
+
+	measure Months =
+			COUNTROWS ( VALUES ( dim_date[month] ) )
+		formatString: 0
+		displayFolder: 1 Core
+		lineageTag: 41cf1465-fcf1-5e70-9017-b935fe6cef50
+
+	measure 'Avg monthly spend' =
+			CALCULATE ( DIVIDE ( [Spend], [Months] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 1 Core
+		lineageTag: 715821f9-151b-5e91-8b1a-65cf5be7a727
+
+	measure 'Median month' =
+			CALCULATE ( MEDIANX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 1 Core
+		lineageTag: 5cb225c1-64e0-5069-9627-7a7fe9a8587a
+
+	measure 'Lowest month' =
+			CALCULATE ( MINX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 1 Core
+		lineageTag: dc04004a-9294-5cf2-b2bb-1680cc20f1a4
+
+	measure 'Highest month' =
+			CALCULATE ( MAXX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 1 Core
+		lineageTag: 81797ec2-2804-53d0-a9bf-457d314e2ef5
+
+	measure 'Invested share of money logged' =
+			CALCULATE ( DIVIDE ( [Invested], [Invested] + [Spend] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0%
+		displayFolder: 1 Core
+		lineageTag: eb867cef-a9e3-5700-bad8-458523f51d00
+
+	measure 'Invested share, patchy logging' =
+			CALCULATE ( [Invested share of money logged], dim_date[logging_period] = "Patchy logging" )
+		formatString: 0%
+		displayFolder: 1 Core
+		lineageTag: d3d2fbfd-8af4-509a-9239-2e0ef2a5e314
+
+	measure 'Invested share, same-day logging' =
+			CALCULATE ( [Invested share of money logged], dim_date[logging_period] = "Same-day logging" )
+		formatString: 0%
+		displayFolder: 1 Core
+		lineageTag: e19179dc-de88-555a-8f03-58b20f28f504
+
+	measure 'Spend per calendar day' =
+			DIVIDE ( [Spend (0 if none)], COUNTROWS ( dim_date ) )
+		formatString: \S$#,0.00
+		displayFolder: 1 Core
+		lineageTag: cb5be749-60ce-5656-8b41-7a21f7cc64b3
+
+	measure 'Share of spend' =
+			DIVIDE ( [Spend], CALCULATE ( [Spend], ALLSELECTED ( fact_entries ), ALLSELECTED ( dim_category ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Core
+		lineageTag: 2da0927c-cb02-54ab-8472-f2fd04b62623
+
+	measure 'Share of purchases' =
+			DIVIDE ( [Purchases], CALCULATE ( [Purchases], ALLSELECTED ( fact_entries ), ALLSELECTED ( dim_category ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Core
+		lineageTag: 9df7e5e0-81ff-5406-aa3e-a296d463ae6b
+
+	measure 'First 3 months average' =
+			VAR months =
+			    CALCULATETABLE ( VALUES ( dim_date[month] ), REMOVEFILTERS ( dim_date ), dim_date[full_month] = 1 )
+			VAR pick = TOPN ( 3, months, dim_date[month], ASC )
+			RETURN
+			    AVERAGEX ( pick, CALCULATE ( [Spend (0 if none)], ALLEXCEPT ( dim_date, dim_date[month] ) ) )
+		formatString: \S$#,0
+		displayFolder: 2 Trend
+		lineageTag: 65c8e9d7-9f32-5773-94f8-c67c422ca4d2
+
+	measure 'Last 3 months average' =
+			VAR months =
+			    CALCULATETABLE ( VALUES ( dim_date[month] ), REMOVEFILTERS ( dim_date ), dim_date[full_month] = 1 )
+			VAR pick = TOPN ( 3, months, dim_date[month], DESC )
+			RETURN
+			    AVERAGEX ( pick, CALCULATE ( [Spend (0 if none)], ALLEXCEPT ( dim_date, dim_date[month] ) ) )
+		formatString: \S$#,0
+		displayFolder: 2 Trend
+		lineageTag: c8704781-a18e-5675-bd60-a86bf7b41c36
+
+	measure 'Logged days' =
+			DISTINCTCOUNT ( fact_entries[day] )
+		formatString: 0
+		displayFolder: 2 Trend
+		lineageTag: fc2dc453-efb5-5ae3-b33c-29cec419fa86
+
+	measure 'Logged days a month, patchy logging' =
+			CALCULATE ( AVERAGEX ( VALUES ( dim_date[month] ), [Logged days] ), dim_date[logging_period] = "Patchy logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0
+		displayFolder: 2 Trend
+		lineageTag: b48564a0-2461-5efa-846e-308f84ba9057
+
+	measure 'Logged days a month, same-day logging' =
+			CALCULATE ( AVERAGEX ( VALUES ( dim_date[month] ), [Logged days] ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0
+		displayFolder: 2 Trend
+		lineageTag: c02d1064-90b5-548b-8fc2-1dd72a9b42e5
+
+	measure 'Median Saturday' =
+			CALCULATE ( MEDIANX ( VALUES ( dim_date[day] ), [Spend (0 if none)] ), dim_date[dow_name] = "Sat", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 2 Trend
+		lineageTag: d0a5e302-f153-5576-98d7-b9d85a10df2a
+
+	measure 'Last full day' =
+			DATE ( 2026, 11, 25 )
+		formatString: dd mmm yyyy
+		displayFolder: 3 This month
+		lineageTag: b0df0443-a55d-5e82-bfd5-13308e59f739
+
+	measure 'Spent this month so far' =
+			VAR d = [Last full day]
+			RETURN
+			    CALCULATE ( [Spend], REMOVEFILTERS ( dim_date ), dim_date[day] >= DATE ( YEAR ( d ), MONTH ( d ), 1 ), dim_date[day] <= d )
+		formatString: \S$#,0
+		displayFolder: 3 This month
+		lineageTag: fccade2a-fea4-5d94-8ad1-906fddf3675e
+
+	measure 'Run-rate this month' =
+			VAR d = [Last full day]
+			RETURN
+			    DIVIDE ( [Spent this month so far], DAY ( d ) ) * DAY ( EOMONTH ( d, 0 ) )
+		formatString: \S$#,0
+		displayFolder: 3 This month
+		lineageTag: f9c36071-8a4b-5be9-aaa7-e87ee2d92d0c
+
+	measure 'Next-month forecast' =
+			MAX ( forecast[forecast] )
+		formatString: \S$#,0
+		displayFolder: 3 This month
+		lineageTag: a293c202-a21f-5cb8-be59-436d58cd4b07
+
+	measure 'Forecast range' =
+			FORMAT ( MAX ( forecast[low] ), "\S$#,0" ) & " to " & FORMAT ( MAX ( forecast[high] ), "\S$#,0" )
+		displayFolder: 3 This month
+		lineageTag: 79dc5e4e-c1d7-5787-8264-7927136e28a6
+
+	measure 'Purchases per month' =
+			DIVIDE ( [Purchases], [Months] )
+		formatString: 0.0
+		displayFolder: 4 Drivers
+		lineageTag: c797f19a-752a-5119-aa0f-06eaa7c30504
+
+	measure 'Avg ticket' =
+			DIVIDE ( [Spend], [Purchases] )
+		formatString: \S$#,0.00
+		displayFolder: 4 Drivers
+		lineageTag: 847bc119-426a-5616-b526-1103f12fc3aa
+
+	measure 'Median ticket' =
+			CALCULATE ( MEDIAN ( fact_entries[amount] ), fact_entries[flow] = "spend" )
+		formatString: \S$#,0.00
+		displayFolder: 4 Drivers
+		lineageTag: 969dc3af-8198-584b-a33e-172c8b2d28cd
+
+	measure 'Spend per month, patchy logging' =
+			CALCULATE ( [Avg monthly spend], dim_date[logging_period] = "Patchy logging" )
+		formatString: \S$#,0
+		displayFolder: 4 Drivers
+		lineageTag: 3ca7c9c9-ac9f-56d9-9eb2-0f27c76ba10b
+
+	measure 'Spend per month, same-day logging' =
+			CALCULATE ( [Avg monthly spend], dim_date[logging_period] = "Same-day logging" )
+		formatString: \S$#,0
+		displayFolder: 4 Drivers
+		lineageTag: 8d7dfa70-7476-5b9d-9483-1c08b7599c36
+
+	measure 'Change in monthly spend' =
+			[Spend per month, same-day logging] - [Spend per month, patchy logging]
+		formatString: +\S$#,0;\−\S$#,0;\S$0
+		displayFolder: 4 Drivers
+		lineageTag: 1bea9c9b-9656-5806-a06c-ee24b580b6f8
+
+	measure 'Purchases per month, patchy logging' =
+			CALCULATE ( [Purchases per month], dim_date[logging_period] = "Patchy logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0
+		displayFolder: 4 Drivers
+		lineageTag: 9640189e-25d3-5059-b381-8ed23750b20b
+
+	measure 'Purchases per month, same-day logging' =
+			CALCULATE ( [Purchases per month], dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0
+		displayFolder: 4 Drivers
+		lineageTag: f2a6e523-8587-5f9d-9a99-6c4a2d4f57e7
+
+	measure 'Avg ticket, patchy logging' =
+			DIVIDE ( [Spend per month, patchy logging], [Purchases per month, patchy logging] )
+		formatString: \S$#,0.00
+		displayFolder: 4 Drivers
+		lineageTag: 42b7a5a6-9606-553b-acf8-05adcc326051
+
+	measure 'Avg ticket, same-day logging' =
+			DIVIDE ( [Spend per month, same-day logging], [Purchases per month, same-day logging] )
+		formatString: \S$#,0.00
+		displayFolder: 4 Drivers
+		lineageTag: 48b9ddce-4cef-5029-a262-9aeaffadbc4f
+
+	measure 'Bridge value' =
+			VAR o = SELECTEDVALUE ( Bridge[Order] )
+			VAR pick =
+			    FILTER ( VALUES ( fact_entries[ticket_band_order] ), SWITCH ( o,
+			        1, fact_entries[ticket_band_order] IN { 1, 2 },
+			        2, fact_entries[ticket_band_order] IN { 3, 4 },
+			        3, fact_entries[ticket_band_order] IN { 5, 6 } ) )
+			RETURN
+			    CALCULATE ( [Spend per month, same-day logging], pick ) - CALCULATE ( [Spend per month, patchy logging], pick )
+		formatString: \S$#,0
+		displayFolder: 4 Drivers
+		lineageTag: 1b0ed93d-8964-5a80-8bda-dc1274dcc4c0
+
+	measure 'Big purchases' =
+			CALCULATE ( [Purchases], fact_entries[amount] >= 45 )
+		formatString: #,0
+		displayFolder: 4 Drivers
+		lineageTag: 6c244585-3dfe-53bd-af37-b1971987570e
+
+	measure 'Spend share of big purchases' =
+			DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] >= 45 ), [Spend] )
+		formatString: 0%
+		displayFolder: 4 Drivers
+		lineageTag: 9cfed3d1-3036-519f-b23d-ff430a1054f5
+
+	measure 'Months bought' =
+			COUNTROWS ( SUMMARIZE ( FILTER ( fact_entries, fact_entries[flow] = "spend" ), dim_date[month] ) )
+		formatString: 0
+		displayFolder: 5 Habits
+		lineageTag: b4292c8c-111d-53a0-bbc6-c21400ee420e
+
+	measure 'Habit: months bought' =
+			VAR n = CALCULATE ( [Months bought], KEEPFILTERS ( FILTER ( VALUES ( fact_entries[habit_key] ), [Months bought] >= 6 ) ) )
+			RETURN
+			    IF ( n >= 6, n )
+		formatString: 0
+		displayFolder: 5 Habits
+		lineageTag: 032d2e2b-5f7c-5e98-98ca-83f161ad077e
+
+	measure 'Habit: spend per month' =
+			IF ( NOT ISBLANK ( [Habit: months bought] ), CALCULATE ( [Avg monthly spend], KEEPFILTERS ( FILTER ( VALUES ( fact_entries[habit_key] ), [Months bought] >= 6 ) ) ) )
+		formatString: \S$#,0
+		displayFolder: 5 Habits
+		lineageTag: 6ec85818-d7f4-5213-98b4-c9a02fe0c7bd
+
+	measure 'Habit: share of spending' =
+			IF ( NOT ISBLANK ( [Habit: months bought] ),
+			    DIVIDE ( CALCULATE ( [Spend], KEEPFILTERS ( FILTER ( VALUES ( fact_entries[habit_key] ), [Months bought] >= 6 ) ), KEEPFILTERS ( dim_date[full_month] = 1 ) ), CALCULATE ( [Spend], REMOVEFILTERS ( fact_entries ), KEEPFILTERS ( dim_date[full_month] = 1 ) ) ) )
+		formatString: 0%
+		displayFolder: 5 Habits
+		lineageTag: 55920257-fabb-5891-b94b-90bfaca76119
+
+	measure 'Habit count' =
+			CALCULATE ( COUNTROWS ( FILTER (
+			        SUMMARIZE ( FILTER ( fact_entries, fact_entries[flow] = "spend" ), fact_entries[habit_key], fact_entries[category] ),
+			        [Months bought] >= 6
+			    ) ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0
+		displayFolder: 5 Habits
+		lineageTag: af49c9b1-4718-596b-bc4a-474b3c46ff8a
+
+	measure 'Habit share of spend' =
+			CALCULATE (
+			    VAR habits =
+			        FILTER (
+			        SUMMARIZE ( FILTER ( fact_entries, fact_entries[flow] = "spend" ), fact_entries[habit_key], fact_entries[category] ),
+			        [Months bought] >= 6
+			    )
+			    RETURN
+			        DIVIDE ( SUMX ( habits, [Spend] ), [Spend] ),
+			    KEEPFILTERS ( dim_date[full_month] = 1 )
+			)
+		formatString: 0%
+		displayFolder: 5 Habits
+		lineageTag: f17bc06e-6c14-5a74-b85d-dbba5e60b402
+
+	measure Budget =
+			CALCULATE (
+			    SUM ( dim_category[budget_in_force] ),
+			    KEEPFILTERS ( dim_category[budget_in_force] > 0 ),
+			    KEEPFILTERS ( NOT dim_category[category] IN { "Investment", "Bills & Utilities", "Education", "Entertainment" } )
+			)
+		formatString: \S$#,0
+		displayFolder: 6 Budget
+		lineageTag: 30ea208e-35c1-566a-b624-7cd7a3caa7e6
+
+	measure 'Over budget' =
+			VAR b = [Budget]
+			RETURN
+			    IF ( b > 0 && [Spend] > b, 1 )
+		formatString: 0
+		displayFolder: 6 Budget
+		lineageTag: 8c52ae53-0f93-50c3-8606-fdf7aa236b46
+
+	measure 'Recent minus budget' =
+			IF ( [Budget] > 0, [Spend per month, same-day logging] - [Budget] )
+		formatString: +\S$#,0;\−\S$#,0;\S$0
+		displayFolder: 6 Budget
+		lineageTag: 9564cf2d-cb82-57dc-888d-ff7f3f65383c
+
+	measure 'Categories over budget, recent' =
+			COUNTROWS ( FILTER ( FILTER ( VALUES ( dim_category[category] ), [Budget] > 0 ), [Recent minus budget] > 0 ) )
+		formatString: 0
+		displayFolder: 6 Budget
+		lineageTag: 1d864a01-1fca-58fc-9542-b4a55a096c51
+
+	measure 'Budgeted categories' =
+			COUNTROWS ( FILTER ( VALUES ( dim_category[category] ), [Budget] > 0 ) )
+		formatString: 0
+		displayFolder: 6 Budget
+		lineageTag: 8335c76f-614c-55a6-aac0-c900e470e18b
+
+	measure 'Backtest: actual' =
+			AVERAGE ( backtest[actual] )
+		formatString: \S$#,0
+		displayFolder: 7 Forecast
+		lineageTag: 7c8ce6e6-face-5f85-b21e-d0347280978d
+
+	measure 'Backtest: forecast made beforehand' =
+			CALCULATE ( AVERAGE ( backtest[predicted] ), backtest[chosen] = 1 )
+		formatString: \S$#,0
+		displayFolder: 7 Forecast
+		lineageTag: dda4a7d8-bca5-5aa0-96dd-be6a335afba3
+
+	measure 'Typical error (MAE)' =
+			AVERAGE ( backtest[abs_error] )
+		formatString: \S$#,0
+		displayFolder: 7 Forecast
+		lineageTag: 55571b1c-fe45-5eed-b6fc-28e8488270c9
+
+	measure 'Typical error, chosen method' =
+			CALCULATE ( AVERAGE ( backtest[abs_error] ), backtest[chosen] = 1 )
+		formatString: \S$#,0
+		displayFolder: 7 Forecast
+		lineageTag: ae47febb-5601-5a01-b00a-b13862dd9c6d
+
+	measure 'Typical error as a share of the month' =
+			CALCULATE ( AVERAGEX ( backtest, DIVIDE ( backtest[abs_error], backtest[actual] ) ), backtest[chosen] = 1 )
+		formatString: 0%
+		displayFolder: 7 Forecast
+		lineageTag: c3703986-fe15-582a-8d76-742509f3ad7e
+
+	measure 'Worst miss' =
+			CALCULATE ( MAX ( backtest[abs_error] ), backtest[chosen] = 1 )
+		formatString: \S$#,0
+		displayFolder: 7 Forecast
+		lineageTag: e081255a-3376-5ed8-a393-9babf29cb93f
+
+	measure 'Test months' =
+			CALCULATE ( DISTINCTCOUNT ( backtest[month] ), backtest[chosen] = 1 )
+		formatString: 0
+		displayFolder: 7 Forecast
+		lineageTag: 629f87a6-e211-5fa1-9aa3-b5cd39ecd1ec
+
+	measure Entries =
+			VAR d = [Last full day]
+			RETURN
+			    CALCULATE ( COUNTROWS ( fact_entries ), KEEPFILTERS ( dim_date[day] <= d ) )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 7e7b9f0d-e1f7-5fed-a93e-e5f9c6c695cd
+
+	measure 'Same-day share' =
+			DIVIDE ( CALCULATE ( [Entries], fact_entries[log_timing] = "Same day" ), [Entries] )
+		formatString: 0%
+		displayFolder: 8 Data quality
+		lineageTag: f2c64bd7-95f4-5d77-a878-e5b3c40ef6b0
+
+	measure 'Same-day share, same-day months' =
+			CALCULATE ( [Same-day share], dim_date[logging_period] = "Same-day logging", dim_date[full_month] = 1 )
+		formatString: 0%
+		displayFolder: 8 Data quality
+		lineageTag: 813ff873-6c26-5c8e-bbb6-7e21490798e2
+
+	measure 'Same-day share, patchy months (excl. batch)' =
+			CALCULATE ( [Same-day share], dim_date[logging_period] = "Patchy logging", dim_date[full_month] = 1, fact_entries[log_timing] <> "Batch-entered" )
+		formatString: 0%
+		displayFolder: 8 Data quality
+		lineageTag: 7be052d9-a7da-5a0d-91bc-e926329305f7
+
+	measure 'Batch-entered entries' =
+			CALCULATE ( [Entries], fact_entries[log_timing] = "Batch-entered" )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 74a8f5ff-2e7c-524d-9241-325d5aa625ee
+
+	measure 'Purchases a month by size, before' =
+			VAR o = SELECTEDVALUE ( Size[Order] )
+			RETURN
+			    CALCULATE (
+			        [Purchases per month],
+			        dim_date[logging_period] = "Patchy logging",
+			        KEEPFILTERS ( dim_date[full_month] = 1 ),
+			        SWITCH ( o, 1, fact_entries[ticket_band_order] IN { 1, 2 }, 2, fact_entries[ticket_band_order] IN { 3, 4 }, 3, fact_entries[ticket_band_order] IN { 5, 6 } )
+			    )
+		formatString: 0.0
+		displayFolder: 12 Evidence
+		lineageTag: 15d883b9-38cc-57a7-b781-162325298aa3
+
+	measure 'Purchases a month by size, after' =
+			VAR o = SELECTEDVALUE ( Size[Order] )
+			RETURN
+			    CALCULATE (
+			        [Purchases per month],
+			        dim_date[logging_period] = "Same-day logging",
+			        KEEPFILTERS ( dim_date[full_month] = 1 ),
+			        SWITCH ( o, 1, fact_entries[ticket_band_order] IN { 1, 2 }, 2, fact_entries[ticket_band_order] IN { 3, 4 }, 3, fact_entries[ticket_band_order] IN { 5, 6 } )
+			    )
+		formatString: 0.0
+		displayFolder: 12 Evidence
+		lineageTag: f3f4fa09-6587-5f7f-8db8-31d6c5b340c2
+
+	measure 'Top day share of spend' =
+			DIVIDE ( CALCULATE ( [Spend], dim_date[dow_name] = "Sat" ), [Spend] )
+		formatString: 0%
+		displayFolder: 12 Evidence
+		lineageTag: 77325799-d5cd-513f-8a53-da22e5398cc0
+
+	measure 'Food a month, recent' =
+			CALCULATE ( [Spend per month, same-day logging], dim_category[category] = "Food & Dining" )
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: f6248dba-e46b-5a4e-9b72-7b7ada87a2eb
+
+	measure 'Food months over new budget' =
+			VAR n = CALCULATE ( COUNTROWS ( FILTER ( VALUES ( dim_date[month] ), [Spend] > 420 ) ), dim_category[category] = "Food & Dining", dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			VAR m = CALCULATE ( [Months], dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			RETURN
+			    n + 0 & " of " & m
+		displayFolder: 12 Evidence
+		lineageTag: 525bc56a-01e2-5af4-823c-790bc028f102
+
+	measure 'Subscriptions months over new budget' =
+			VAR n = CALCULATE ( COUNTROWS ( FILTER ( VALUES ( dim_date[month] ), [Spend] > 250 ) ), dim_category[category] = "Subscriptions", dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			VAR m = CALCULATE ( [Months], dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			RETURN
+			    n + 0 & " of " & m
+		displayFolder: 12 Evidence
+		lineageTag: 3ad4f030-acc4-5fa6-9b05-64599d6cd468
+
+	measure 'Discretionary big spend' =
+			CALCULATE ( [Spend], fact_entries[category] IN { "Shopping", "Gaming", "Entertainment", "Subscriptions" }, fact_entries[amount] >= 45 ) + 0
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: d7d79eba-f073-5367-8030-32531f90824e
+
+	measure 'Discretionary big spend a month, recent' =
+			CALCULATE ( DIVIDE ( [Discretionary big spend], [Months] ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: 03f636a9-360e-5404-b01c-03cc49acfd9c
+
+	measure 'Discretionary big spend a month, all months' =
+			CALCULATE ( DIVIDE ( [Discretionary big spend], [Months] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: 96358627-f23b-5678-b557-4ce2d73175f3
+
+	measure 'Ride-hailing' =
+			CALCULATE ( [Spend], fact_entries[is_ride_hailing] = 1 ) + 0
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: 936b6f66-41fd-532b-a158-32590418191b
+
+	measure 'Ride-hailing trips' =
+			CALCULATE ( [Purchases], fact_entries[is_ride_hailing] = 1 ) + 0
+		formatString: 0
+		displayFolder: 12 Evidence
+		lineageTag: 4f38d464-2719-50b7-ac9a-e7b77bdeb4e7
+
+	measure 'Fast food' =
+			CALCULATE ( [Spend], fact_entries[is_fast_food] = 1 ) + 0
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: a935a2fa-7b3d-5220-9905-af6871315b4b
+
+	measure 'Ride-hailing a month, recent' =
+			CALCULATE ( DIVIDE ( [Ride-hailing], [Months] ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0
+		displayFolder: 12 Evidence
+		lineageTag: 646c0ca5-c8c7-55b3-bb59-c3ea938ee452
+
+	measure 'Ride-hailing trips a week, recent' =
+			CALCULATE ( DIVIDE ( [Ride-hailing trips], COUNTROWS ( dim_date ) / 7 ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0.0
+		displayFolder: 12 Evidence
+		lineageTag: 2b1e22ab-c32e-5859-99b6-9e9ab3bfc045
+
+	measure 'Spend, before' =
+			CALCULATE ( [Spend], dim_date[logging_period] = "Patchy logging" )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 54aea24d-1fbf-5d02-8c4f-21cd81d20006
+
+	measure 'Spend, since' =
+			CALCULATE ( [Spend], dim_date[logging_period] = "Same-day logging" )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: e0a47bd4-21f4-55b4-898e-39de9e25e62f
+
+	measure 'Average month in each period' =
+			SWITCH ( TRUE (),
+			    NOT ISBLANK ( [Spend, before] ), CALCULATE ( [Spend per month, patchy logging], REMOVEFILTERS ( dim_date ) ),
+			    NOT ISBLANK ( [Spend, since] ), CALCULATE ( [Spend per month, same-day logging], REMOVEFILTERS ( dim_date ) )
+			)
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 2c2187e1-f660-5d25-9fab-112c9570d61b
+
+	measure 'Chart labels: page 1' =
+			SWITCH ( SELECTEDVALUE ( dim_date[month] ),
+			    "2025-09", CALCULATE ( [Spend per month, patchy logging], REMOVEFILTERS ( dim_date ) ),
+			    "2026-05", CALCULATE ( [Spend per month, same-day logging], REMOVEFILTERS ( dim_date ) ),
+			    "2026-08", [Spend]
+			)
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 491310d0-9ae2-52c3-b26b-5eb5bf528284
+
+	measure 'Same-day share, before' =
+			IF ( NOT ISBLANK ( CALCULATE ( [Entries], dim_date[logging_period] = "Patchy logging" ) ),
+			    CALCULATE ( [Same-day share], dim_date[logging_period] = "Patchy logging" ) + 0 )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: 3839b51a-4c78-50c4-9efa-2cbdb27db639
+
+	measure 'Same-day share, since' =
+			CALCULATE ( [Same-day share], dim_date[logging_period] = "Same-day logging" )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: dba0bf86-747e-50ee-8c83-3b815945b396
+
+	measure 'Same-day share (0 if none)' =
+			IF ( NOT ISBLANK ( [Entries] ), [Same-day share] + 0 )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: 13416638-c064-56e2-87ba-8373d64c1503
+
+	measure 'Days with an entry, before' =
+			CALCULATE ( [Logged days], dim_date[logging_period] = "Patchy logging" )
+		formatString: 0
+		displayFolder: 13 Charts
+		lineageTag: c77cd659-2c9a-502b-bc6a-60910c81e758
+
+	measure 'Days with an entry, since' =
+			CALCULATE ( [Logged days], dim_date[logging_period] = "Same-day logging" )
+		formatString: 0
+		displayFolder: 13 Charts
+		lineageTag: 44551313-bdab-5abc-93e5-8386f362d399
+
+	measure 'Average days in each period' =
+			SWITCH ( TRUE (),
+			    NOT ISBLANK ( [Days with an entry, before] ), CALCULATE ( [Logged days a month, patchy logging], REMOVEFILTERS ( dim_date ) ),
+			    NOT ISBLANK ( [Days with an entry, since] ), CALCULATE ( [Logged days a month, same-day logging], REMOVEFILTERS ( dim_date ) )
+			)
+		formatString: 0
+		displayFolder: 13 Charts
+		lineageTag: d80df3d4-241c-5704-b3f9-96f4abe70e0c
+
+	measure 'Share by size' =
+			VAR o = SELECTEDVALUE ( Size[Order] )
+			VAR b = SELECTEDVALUE ( Basis[Order] )
+			VAR part =
+			    CALCULATE (
+			        IF ( b = 1, [Purchases], [Spend] ),
+			        SWITCH ( o, 1, fact_entries[ticket_band_order] IN { 1, 2 }, 2, fact_entries[ticket_band_order] IN { 3, 4 }, 3, fact_entries[ticket_band_order] IN { 5, 6 } )
+			    )
+			RETURN
+			    DIVIDE ( part, IF ( b = 1, [Purchases], [Spend] ) )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: 3ade2506-6cff-5de6-82c6-ef5a8d5269c7
+
+	measure 'Spend a month by size, before' =
+			VAR o = SELECTEDVALUE ( Size[Order] )
+			RETURN
+			    CALCULATE (
+			        [Avg monthly spend],
+			        dim_date[logging_period] = "Patchy logging",
+			        KEEPFILTERS ( dim_date[full_month] = 1 ),
+			        SWITCH ( o, 1, fact_entries[ticket_band_order] IN { 1, 2 }, 2, fact_entries[ticket_band_order] IN { 3, 4 }, 3, fact_entries[ticket_band_order] IN { 5, 6 } )
+			    )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: b4cd082b-0297-5787-99e8-13237ce7db76
+
+	measure 'Spend a month by size, since' =
+			VAR o = SELECTEDVALUE ( Size[Order] )
+			RETURN
+			    CALCULATE (
+			        [Avg monthly spend],
+			        dim_date[logging_period] = "Same-day logging",
+			        KEEPFILTERS ( dim_date[full_month] = 1 ),
+			        SWITCH ( o, 1, fact_entries[ticket_band_order] IN { 1, 2 }, 2, fact_entries[ticket_band_order] IN { 3, 4 }, 3, fact_entries[ticket_band_order] IN { 5, 6 } )
+			    )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: d94ef4e2-d748-567b-8db8-be20363e7e8a
+
+	measure 'Extra buys a month by size' =
+			[Purchases a month by size, after] - [Purchases a month by size, before]
+		formatString: +0.0;\−0.0;0.0
+		displayFolder: 13 Charts
+		lineageTag: 306fa80d-e70e-548d-97ea-e7a0b0ef327a
+
+	measure 'Extra spend a month by size' =
+			[Spend a month by size, since] - [Spend a month by size, before]
+		formatString: +\S$#,0;\−\S$#,0;\S$0
+		displayFolder: 13 Charts
+		lineageTag: 285c8bb0-7e69-5168-bc59-a8fce971a331
+
+	measure 'Spend share: discretionary big buys' =
+			DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] >= 45, fact_entries[category] IN { "Shopping", "Gaming", "Entertainment", "Subscriptions" } ), [Spend] )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: b147892b-77b7-553f-8161-ebf39f55f0d6
+
+	measure 'Spend share: other big buys' =
+			DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] >= 45, NOT fact_entries[category] IN { "Shopping", "Gaming", "Entertainment", "Subscriptions" } ), [Spend] )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: 8e9489cb-64aa-5b2c-bcd5-818082433952
+
+	measure 'Spend share: everything else' =
+			DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] < 45 ), [Spend] )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: efcd5b99-030a-5b8e-9beb-115f2d875660
+
+	measure 'Share of spend by weekday' =
+			DIVIDE ( [Spend], CALCULATE ( [Spend], REMOVEFILTERS ( dim_date[dow_name], dim_date[dow] ) ) )
+		formatString: 0%
+		displayFolder: 13 Charts
+		lineageTag: 8551988b-83fc-526f-8ca5-7d153decfe42
+
+	measure 'Logging: small spend a logged day, before' =
+			CALCULATE ( DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] < 45 ), [Logged days] ), dim_date[logging_period] = "Patchy logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0.00
+		displayFolder: 13 Charts
+		lineageTag: 9436e1bb-aaa0-57ff-8427-637ea57239ad
+
+	measure 'Logging: small spend a logged day, since' =
+			CALCULATE ( DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] < 45 ), [Logged days] ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0.00
+		displayFolder: 13 Charts
+		lineageTag: c0bd7c9b-f234-5fcd-ae4d-008abf1df990
+
+	measure 'Logging: big buys a month, before' =
+			CALCULATE ( DIVIDE ( CALCULATE ( [Purchases], fact_entries[amount] >= 45 ), [Months] ), dim_date[logging_period] = "Patchy logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0.00
+		displayFolder: 13 Charts
+		lineageTag: 3c48df5c-a0bc-58b8-9adc-200ec2c06e3f
+
+	measure 'Logging: big buys a month, since' =
+			CALCULATE ( DIVIDE ( CALCULATE ( [Purchases], fact_entries[amount] >= 45 ), [Months] ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: 0.00
+		displayFolder: 13 Charts
+		lineageTag: f8f0793f-56f1-514a-806f-04d0f9dd35ea
+
+	measure 'Logging: average big buy, since' =
+			CALCULATE ( DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] >= 45 ), CALCULATE ( [Purchases], fact_entries[amount] >= 45 ) ),
+			        dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+		formatString: \S$#,0.00
+		displayFolder: 13 Charts
+		lineageTag: cab8fed5-9882-557a-9c94-20bdc0e607e2
+
+	measure 'Logging: low' =
+			( [Logged days a month, same-day logging] - [Logged days a month, patchy logging] ) * [Logging: small spend a logged day, before]
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 62e57f1c-58c6-5f25-8267-83bf484a65ab
+
+	measure 'Logging: high' =
+			( [Logged days a month, same-day logging] - [Logged days a month, patchy logging] ) * [Logging: small spend a logged day, since]
+			    + ( [Logging: big buys a month, since] - [Logging: big buys a month, before] ) * [Logging: average big buy, since]
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 099eb92e-2862-5202-98c6-e1f338023a74
+
+	measure 'Logging split' =
+			SWITCH ( SELECTEDVALUE ( LoggingSplit[PartOrder] ),
+			    1, [Logging: low],
+			    2, [Logging: high] - [Logging: low],
+			    3, [Spend per month, same-day logging] - [Spend per month, patchy logging] - [Logging: high]
+			)
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: d8a28caf-d904-52c0-ae1a-41ab596e4899
+
+	measure 'Chart labels: page 4' =
+			SWITCH ( SELECTEDVALUE ( dim_date[month] ),
+			    "2025-09", CALCULATE ( [Logged days a month, patchy logging], REMOVEFILTERS ( dim_date ) ),
+			    "2026-05", CALCULATE ( [Logged days a month, same-day logging], REMOVEFILTERS ( dim_date ) )
+			)
+		formatString: 0
+		displayFolder: 13 Charts
+		lineageTag: 6b38a52e-4ba9-5c40-bee5-af9d9a934fd4
+
+	measure 'Forecast chart: outside its range' =
+			VAR a = [Forecast chart: what I spent]
+			VAR f = [Forecast chart: forecast]
+			RETURN
+			    IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( f ) && ABS ( a - f ) > [Typical error, chosen method], a )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 342ea2e4-dec6-54f0-83be-1a2e295edcdf
+
+	measure 'Food months over budget in force' =
+			VAR n = CALCULATE ( COUNTROWS ( FILTER ( VALUES ( dim_date[month] ), [Spend] > 300.0 ) ), dim_category[category] = "Food & Dining", dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			VAR m = CALCULATE ( [Months], dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			RETURN
+			    n + 0 & " of " & m
+		displayFolder: 13 Charts
+		lineageTag: 182d6832-4b23-581e-a425-8939f008f648
+
+	measure 'Page 7 axis end' =
+			VAR months = CALCULATETABLE ( VALUES ( dim_date[month] ), REMOVEFILTERS ( dim_date ), dim_date[logging_period] = "Same-day logging", KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			VAR peak =
+			    MAXX (
+			        months,
+			        MAX (
+			            MAX ( CALCULATE ( [Spend], REMOVEFILTERS ( dim_category ), dim_category[category] = "Food & Dining" ),
+			                  CALCULATE ( [Discretionary big spend], REMOVEFILTERS ( dim_category ) ) ),
+			            CALCULATE ( [Ride-hailing], REMOVEFILTERS ( dim_category ) )
+			        )
+			    )
+			RETURN
+			    peak * 1.05
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: db787955-9c48-5daf-88d4-f5da2c78b4e7
+
+	measure 'Forecast chart: what I spent' =
+			SUM ( forecast[actual] )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 4e873152-abac-56e9-b431-da20a61e1fa1
+
+	measure 'Forecast chart: forecast' =
+			VAR m = SELECTEDVALUE ( forecast[month] )
+			VAR bt = CALCULATE ( MAX ( backtest[predicted] ), backtest[chosen] = 1, backtest[month] = m )
+			RETURN
+			    IF ( ISBLANK ( bt ), MAX ( forecast[forecast] ), bt )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 81696c27-8f69-5513-9e15-fbb5c3b2fc9b
+
+	measure 'Forecast chart: low' =
+			VAR f = [Forecast chart: forecast]
+			RETURN
+			    IF ( NOT ISBLANK ( f ), f - [Typical error, chosen method] )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: e0d6ecf8-cbef-5056-b780-e7361d482cd9
+
+	measure 'Forecast chart: high' =
+			VAR f = [Forecast chart: forecast]
+			RETURN
+			    IF ( NOT ISBLANK ( f ), f + [Typical error, chosen method] )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 252995ab-ccc7-5622-bfa2-b586e43795b1
+
+	measure 'Forecast chart: pace' =
+			IF ( SELECTEDVALUE ( forecast[month] ) = "2026-11", [Run-rate this month] )
+		formatString: \S$#,0
+		displayFolder: 13 Charts
+		lineageTag: 08dd1988-6f11-53c6-a504-dc879cf85d6f
+
+	measure 'Colour: top 3 categories' =
+			VAR r = RANKX ( ALLSELECTED ( dim_category[category] ), [Avg monthly spend],, DESC )
+			RETURN
+			    IF ( r <= 3, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: a1afa9a6-d2f5-50ad-950b-95e31f189415
+
+	measure 'Colour: dearest weekday' =
+			VAR best = MAXX ( ALLSELECTED ( dim_date[dow_name], dim_date[dow] ), [Spend per calendar day] )
+			RETURN
+			    IF ( [Spend per calendar day] = best, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: dc9769af-cdc0-5e24-82aa-6eb4c86eda87
+
+	measure 'Colour: against budget' =
+			IF ( [Recent minus budget] > 0, "#d03b3b", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 3a8f73a2-f010-5113-8e3b-0dd591dd8ccc
+
+	measure 'Colour: month over budget' =
+			IF ( [Over budget] = 1, "#d03b3b", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 2b5ce349-1ac3-5878-8337-3bdbe2bdc8de
+
+	measure 'Colour: chosen method' =
+			SWITCH ( TRUE (),
+			    MAX ( backtest[chosen] ) = 1, "#2a78d6",
+			    MAX ( backtest[method] ) = "long-run average", "#e1e0d9",
+			    "#c3c2b7"
+			)
+		displayFolder: 9 Colour rules
+		lineageTag: 1f8ac6c5-9691-5387-a4af-68c82eb4a68a
+
+	measure 'Colour: same-day months' =
+			IF ( MAX ( dim_date[logging_period] ) = "Same-day logging", "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 6cd3b1be-fe53-5137-903f-394fe2b48365
+
+	measure 'Colour: food over new budget' =
+			IF ( [Spend] > 420, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 44c5dc85-e0ab-578d-9526-6035e991548b
+
+	measure 'Colour: discretionary over aim' =
+			IF ( [Discretionary big spend] > 270, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: a4854df8-3eae-5dbe-90fc-744f4a98317a
+
+	measure 'Colour: ride-hailing over aim' =
+			IF ( [Ride-hailing] > 130, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: ad1847a6-306e-5b16-80f3-192e263f0786
+
+	measure 'Colour: big size' =
+			IF ( SELECTEDVALUE ( Size[Order] ) = 3, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 4a094d40-16f0-5f08-b893-4e77fb28766e
+
+	measure 'Colour: label on month bar' =
+			IF ( [Over budget] = 1, "#ffffff", "#0b0b0b" )
+		displayFolder: 9 Colour rules
+		lineageTag: 6c78c3b9-01a3-5efc-83b3-861d46ec24e4
+
+	measure 'Colour: top 2 repeat purchases' =
+			VAR r = RANKX ( ALLSELECTED ( fact_entries[display_label] ), [Habit: share of spending],, DESC )
+			RETURN
+			    IF ( r <= 2, "#2a78d6", "#c3c2b7" )
+		displayFolder: 9 Colour rules
+		lineageTag: 8e70999c-4d07-5bb4-8d0b-c77d248c61c7
+
+	measure 'Note: typical month' =
+			"median " & FORMAT ( [Median month], "\S$#,0" ) & " · range " & FORMAT ( [Lowest month], "\S$#,0" ) & " to " & FORMAT ( [Highest month], "\S$#,0" )
+		displayFolder: 10 Tile notes
+		lineageTag: 6c5478fc-f6e7-5a12-9a59-6b4bd73a24ca
+
+	measure 'Note: invested' =
+			FORMAT ( [Invested share, patchy logging], "0%" ) & " before May  ·  of money logged"
+		displayFolder: 10 Tile notes
+		lineageTag: ef54347c-c54d-5300-bec4-c19945de533a
+
+	measure 'Note: this month' =
+			"pace " & FORMAT ( [Run-rate this month], "\S$#,0" ) & " vs forecast " & FORMAT ( [Next-month forecast], "\S$#,0" )
+		displayFolder: 10 Tile notes
+		lineageTag: 29adae2c-c827-5c6f-bf03-508212487f07
+
+	measure 'Top category spend' =
+			MAXX ( ALLSELECTED ( dim_category[category] ), [Avg monthly spend] )
+		formatString: \S$#,0
+		displayFolder: 10 Tile notes
+		lineageTag: 5978edb4-2407-5f30-919b-638b3cd17dcf
+
+	measure 'Note: top category' =
+			VAR t = TOPN ( 1, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )
+			RETURN
+			    CONCATENATEX ( t, dim_category[category], ", " ) & " · " & FORMAT ( DIVIDE ( [Top category spend], [Avg monthly spend] ), "0%" ) & " of spending"
+		displayFolder: 10 Tile notes
+		lineageTag: 56078162-b8b9-5e99-9a81-3800827a0920
+
+	measure 'Top 3 share of spend' =
+			VAR t = TOPN ( 3, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )
+			RETURN
+			    DIVIDE ( SUMX ( t, [Avg monthly spend] ), [Avg monthly spend] )
+		formatString: 0%
+		displayFolder: 10 Tile notes
+		lineageTag: d66c923b-7a62-51c6-b56c-5716bf156b0b
+
+	measure 'Note: top 3' =
+			VAR t = TOPN ( 3, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )
+			RETURN
+			    CONCATENATEX ( t, dim_category[category], ", ", [Avg monthly spend], DESC )
+		displayFolder: 10 Tile notes
+		lineageTag: 7dbe82fb-4e4c-5550-97f5-b0591966e04c
+
+	measure 'Note: habits' =
+			[Habit count] & " items bought in 6 or more of the 14 months"
+		displayFolder: 10 Tile notes
+		lineageTag: f71f9d4d-b654-5e3d-beda-ce385d28f189
+
+	measure 'Note: median Saturday' =
+			VAR t =
+			    ADDCOLUMNS (
+			        FILTER ( ALL ( dim_date[dow_name] ), dim_date[dow_name] IN { "Mon", "Tue", "Wed", "Thu" } ),
+			        "@m", CALCULATE ( MEDIANX ( VALUES ( dim_date[day] ), [Spend (0 if none)] ), KEEPFILTERS ( dim_date[full_month] = 1 ) )
+			    )
+			RETURN
+			    "Mon to Thu medians: " & FORMAT ( MINX ( t, [@m] ), "\S$#,0" ) & " to " & FORMAT ( MAXX ( t, [@m] ), "\S$#,0" )
+		displayFolder: 10 Tile notes
+		lineageTag: 106ca74d-149f-55af-bb57-96c7fe337959
+
+	measure 'Note: big purchases' =
+			[Big purchases] & " of " & FORMAT ( [Purchases], "#,0" ) & " purchases cost S$45 or more"
+		displayFolder: 10 Tile notes
+		lineageTag: e383350d-6f1d-57b2-8126-1302b698c051
+
+	measure 'Note: average purchase' =
+			"median " & FORMAT ( [Median ticket], "\S$#,0.00" ) & " · big buys pull the average up"
+		displayFolder: 10 Tile notes
+		lineageTag: ed1892f1-c08f-5b2c-a6fa-c4a642470805
+
+	measure 'Note: spend before' =
+			FORMAT ( [Spend per month, patchy logging], "\S$#,0" ) & " a month before May  ·  +" & FORMAT ( DIVIDE ( [Change in monthly spend], [Spend per month, patchy logging] ), "0%" )
+		displayFolder: 10 Tile notes
+		lineageTag: 7e184618-5235-5ee0-9660-bb149a2188c8
+
+	measure 'Note: purchases before' =
+			FORMAT ( [Purchases per month, patchy logging], "0" ) & " a month before May  ·  +" & FORMAT ( DIVIDE ( [Purchases per month, same-day logging], [Purchases per month, patchy logging] ) - 1, "0%" )
+		displayFolder: 10 Tile notes
+		lineageTag: 7be371e9-44f1-5bdb-9832-40e80ce74196
+
+	measure 'Note: ticket before' =
+			FORMAT ( [Avg ticket, patchy logging], "\S$#,0.00" ) & " before · extra small buys pull it down"
+		displayFolder: 10 Tile notes
+		lineageTag: e80acb89-854f-511f-b651-29083dbf7b92
+
+	measure 'Note: logged days' =
+			FORMAT ( [Logged days a month, patchy logging], "0" ) & " a month in Sep 2025 to Apr 2026"
+		displayFolder: 10 Tile notes
+		lineageTag: b3be7fad-a359-54ea-8935-4d43eff10747
+
+	measure 'Note: budget total' =
+			[Budgeted categories] & " categories  ·  spending is " & FORMAT ( DIVIDE ( [Spend per month, same-day logging], [Budget] ), "0%" ) & " of it"
+		displayFolder: 10 Tile notes
+		lineageTag: 7e79632c-c933-5314-a701-2b212b26553c
+
+	measure 'Note: spend against budget' =
+			FORMAT ( DIVIDE ( [Spend per month, same-day logging], [Budget] ), "0%" ) & " of the budget total"
+		displayFolder: 10 Tile notes
+		lineageTag: 3cf222ff-401c-5bbd-af53-d121c9c4c363
+
+	measure 'Note: categories over' =
+			CONCATENATEX ( FILTER ( FILTER ( VALUES ( dim_category[category] ), [Budget] > 0 ), [Recent minus budget] > 0 ), dim_category[category], ", ", [Recent minus budget], DESC )
+		displayFolder: 10 Tile notes
+		lineageTag: 4e44e9e6-9833-58d7-9d63-c42bc8ba1daa
+
+	measure 'Note: forecast' =
+			"range " & [Forecast range] & " · held in 5 of 8 past months"
+		displayFolder: 10 Tile notes
+		lineageTag: 0ef9710e-1514-568b-ba17-e41410f6da93
+
+	measure 'Note: typical error' =
+			FORMAT ( [Typical error as a share of the month], "0%" ) & " of a month's spend on average  ·  worst " & FORMAT ( [Worst miss], "\S$#,0" ) & " in Aug 2026"
+		displayFolder: 10 Tile notes
+		lineageTag: ff1002fb-dde2-5c6c-8600-17a380c29fae
+
+	measure 'Note: worst miss' =
+			VAR worst = [Worst miss]
+			RETURN
+			    CALCULATE ( MAX ( backtest[month_name] ), backtest[chosen] = 1, backtest[abs_error] = worst ) & " · typical error without August: S$202"
+		displayFolder: 10 Tile notes
+		lineageTag: ed6a4de3-3173-50ca-aa41-35803e4be70a
+
+	measure 'Note: same-day before' =
+			FORMAT ( [Same-day share, patchy months (excl. batch)], "0%" ) & " in Nov 2025 to Apr 2026 · earlier months were typed in later"
+		displayFolder: 10 Tile notes
+		lineageTag: 42f58cef-b9da-56b5-bd70-bd0f18f67e35
+
+	measure 'Note: batch' =
+			"typed in during Nov 2025, for Aug to Nov 2025"
+		displayFolder: 10 Tile notes
+		lineageTag: 2d07e37e-2471-58e1-8874-a6669832e6e5
+
+	measure 'Note: entries' =
+			FORMAT ( CALCULATE ( [Purchases], KEEPFILTERS ( dim_date[full_month] = 1 ) ), "#,0" ) & " purchases in full months; the rest: investing, part months"
+		displayFolder: 10 Tile notes
+		lineageTag: 950bfc85-a916-59de-b471-c41ad2d93f94
+
+	measure 'Note: top day share' =
+			"of all spending · " & FORMAT ( DIVIDE ( 1, 7 ), "0%" ) & " if every day cost the same"
+		displayFolder: 10 Tile notes
+		lineageTag: b7e34318-484a-5445-a916-ed6dead7ef98
+
+	measure 'Note: food recent' =
+			"budget S$300  ·  " & FORMAT ( [Food a month, recent] - 300.0, "\S$#,0" ) & " a month over"
+		displayFolder: 10 Tile notes
+		lineageTag: 1cf53b3b-10ee-5414-9e93-95286ca7b5e0
+
+	measure 'Note: food months over' =
+			"every month since May, against a S$300 budget"
+		displayFolder: 10 Tile notes
+		lineageTag: 1485071b-a2b9-515d-91db-ef5967d3aa69
+
+	measure 'Note: food over new budget' =
+			"subscriptions over S$250: " & [Subscriptions months over new budget] & " · food at S$300: 6 of 6"
+		displayFolder: 10 Tile notes
+		lineageTag: 46604c3e-f4a6-5a79-9558-639a10ed79b4
+
+	measure 'Note: discretionary' =
+			"aim: under S$270 a month · all 14 months " & FORMAT ( [Discretionary big spend a month, all months], "\S$#,0" )
+		displayFolder: 10 Tile notes
+		lineageTag: 54696c2e-d18c-5761-80cf-aab34d4ffc3a
+
+	measure 'Note: ride-hailing' =
+			"aim: under S$130 a month · now " & FORMAT ( [Ride-hailing trips a week, recent], "0.0" ) & " trips a week"
+		displayFolder: 10 Tile notes
+		lineageTag: 4977015e-654d-5b3d-94ee-455f7c8cccf4
+
+	measure 'Colour: change' =
+			VAR c = SELECTEDVALUE ( dim_category[category] )
+			RETURN
+			    SWITCH ( TRUE (),
+			        c IN { "Subscriptions", "Gaming" }, "#86b6ef",
+			        c IN { "Food & Dining" }, "#2a78d6",
+			        "#c3c2b7"
+			    )
+		displayFolder: 9 Colour rules
+		lineageTag: 05100ac2-cd0e-59a2-aa58-870991fbc3ae
+
+	column id
+		dataType: string
+		isHidden
+		lineageTag: 6fc9db04-e33a-5d7d-b00b-6fd2d101d1c1
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fa82dfac-4461-517e-8093-32fc73fe7e8a
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column kind
+		dataType: string
+		lineageTag: fdf461fd-c429-50c0-95e2-505f2accf8d6
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 29a58d4b-8660-5bab-b86b-6f03ec799543
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column item
+		dataType: string
+		isHidden
+		lineageTag: 59d467b1-e3c1-5b9a-8cad-6aa9686f2809
+		summarizeBy: none
+		sourceColumn: item
+
+		annotation SummarizationSetBy = Automatic
+
+	column display_label
+		dataType: string
+		lineageTag: 8634a972-1428-5713-866e-b3fdddd9b1b4
+		summarizeBy: none
+		sourceColumn: display_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: e4bb826b-f4bb-5958-92ce-01d23e7be18e
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_note
+		dataType: int64
+		formatString: 0
+		lineageTag: fcd2b142-7895-5af6-8cb7-120234b10722
+		summarizeBy: none
+		sourceColumn: has_note
+
+		annotation SummarizationSetBy = Automatic
+
+	column flow
+		dataType: string
+		lineageTag: f48b8658-913f-5738-af8f-dc092e5bc87b
+		summarizeBy: none
+		sourceColumn: flow
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: string
+		isHidden
+		lineageTag: 8d944ff9-6f93-5512-ad9e-08aee016b50c
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column logged_day
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9ee2f2e9-a9bd-5aff-92e4-12bf8492bb09
+		summarizeBy: none
+		sourceColumn: logged_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column lag_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 7620da61-94dd-5a7e-8794-3e640fb5336d
+		summarizeBy: none
+		sourceColumn: lag_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column log_timing
+		dataType: string
+		lineageTag: 42f44e50-b023-543e-b911-8ba612ef6963
+		summarizeBy: none
+		sourceColumn: log_timing
+		sortByColumn: log_timing_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column log_timing_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b0c88725-ee96-5e6f-80f4-3e6b21f1a06d
+		summarizeBy: none
+		sourceColumn: log_timing_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticket_band
+		dataType: string
+		lineageTag: 853abee1-8c58-51b7-ac0b-530a6d538694
+		summarizeBy: none
+		sourceColumn: ticket_band
+		sortByColumn: ticket_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticket_band_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 31855ff2-41e1-5b0a-85bb-42a43f62497a
+		summarizeBy: none
+		sourceColumn: ticket_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_decile
+		dataType: int64
+		formatString: 0
+		lineageTag: f526e935-3417-5135-bdfd-7d5e2a98a121
+		summarizeBy: none
+		sourceColumn: spend_decile
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ride_hailing
+		dataType: int64
+		formatString: 0
+		lineageTag: e1ace4f9-2c5d-5fd1-b957-f9edb2b4fa72
+		summarizeBy: none
+		sourceColumn: is_ride_hailing
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_fast_food
+		dataType: int64
+		formatString: 0
+		lineageTag: e5575941-ba75-52ba-80c3-7f8a51ca1b10
+		summarizeBy: none
+		sourceColumn: is_fast_food
+
+		annotation SummarizationSetBy = Automatic
+
+	column habit_key =
+			IF ( fact_entries[display_label] = fact_entries[category] & " item", fact_entries[item], fact_entries[display_label] )
+		dataType: string
+		isHidden
+		lineageTag: 168e7a36-68a9-576e-8ce2-2b0bb0e38f50
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column size_band =
+			SWITCH ( fact_entries[ticket_band_order],
+			    1, "Under S$5",
+			    2, "S$5 to S$10",
+			    3, "S$10 to S$20",
+			    4, "S$20 to S$45",
+			    5, "S$45 to S$100",
+			    6, "S$100 or more"
+			)
+		dataType: string
+		lineageTag: 967975de-b57e-5087-a6c4-495ba9dc4a23
+		summarizeBy: none
+		sortByColumn: ticket_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column log_group_order =
+			SWITCH ( fact_entries[log_timing], "Same day", 1, "Batch-entered", 3, 2 )
+		dataType: int64
+		isHidden
+		lineageTag: 60011324-0336-5b45-80fe-e63dc60a6cbc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column log_group =
+			SWITCH ( fact_entries[log_timing], "Same day", "Logged on the day", "Batch-entered", "Typed in later, in one batch", "Logged later" )
+		dataType: string
+		lineageTag: e83cacf8-25aa-52ca-9e2f-2731a6dbedbc
+		summarizeBy: none
+		sortByColumn: log_group_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_entries = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_entries.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Blanks = Table.TransformColumns ( Promoted, {}, each if _ = "" then null else _ ),
+				    Kept = Table.SelectColumns ( Blanks, {"id", "day", "kind", "category", "item", "display_label", "amount", "has_note", "flow", "created_at", "logged_day", "lag_days", "log_timing", "log_timing_order", "ticket_band", "ticket_band_order", "spend_decile", "is_ride_hailing", "is_fast_food"} ),
+				    Typed = Table.TransformColumnTypes ( Kept, {{"id", type text}, {"day", type date}, {"kind", type text}, {"category", type text}, {"item", type text}, {"display_label", type text}, {"amount", Currency.Type}, {"has_note", Int64.Type}, {"flow", type text}, {"created_at", type text}, {"logged_day", type date}, {"lag_days", Int64.Type}, {"log_timing", type text}, {"log_timing_order", Int64.Type}, {"ticket_band", type text}, {"ticket_band_order", Int64.Type}, {"spend_decile", Int64.Type}, {"is_ride_hailing", Int64.Type}, {"is_fast_food", Int64.Type}}, "en-US" )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Pipeline on sample data (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # The author's data is private, so CI proves the pipeline on invented data. Standard library only.
+      - name: Make the sample data
+        run: python scripts/make_sample_data.py
+      - name: Build the database
+        run: python scripts/build_db.py sample/spendtrack-sample.json
+      - name: Run every query
+        run: python scripts/run_sql.py
+      - name: Backtest and forecast
+        run: python scripts/forecast.py
+      - name: Tests
+        run: python -m unittest discover -s tests -v

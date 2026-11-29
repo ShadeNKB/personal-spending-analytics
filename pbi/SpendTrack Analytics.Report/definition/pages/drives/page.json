@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "drives",
+  "displayName": "What drives it",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "full_months_only",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "full_month"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "dim_date",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "full_month"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "dv_bands",
+      "target": "dv_pause",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dv_bands",
+      "target": "dv_weekday",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dv_pause",
+      "target": "dv_bands",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dv_pause",
+      "target": "dv_weekday",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dv_weekday",
+      "target": "dv_bands",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dv_weekday",
+      "target": "dv_pause",
+      "type": "NoFilter"
+    }
+  ]
+}

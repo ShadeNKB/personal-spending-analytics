@@ -1,0 +1,7 @@
+relationship 7025ed73-4e01-5483-9de6-25854d0b5452
+	fromColumn: fact_entries.day
+	toColumn: dim_date.day
+
+relationship b68d52f6-747e-57cb-89bd-f03be4f3cad4
+	fromColumn: fact_entries.category
+	toColumn: dim_category.category

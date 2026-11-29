@@ -1,0 +1,1178 @@
+{
+  "F01_typical_month": {
+    "question": "How much do I spend in a typical month?",
+    "mean": 1196.4,
+    "median": 1126.18,
+    "lowest": 639.64,
+    "highest": 2016.93,
+    "months": 14,
+    "window": "2025-09 to 2026-10",
+    "lowest_month": "2026-01",
+    "highest_month": "2026-08",
+    "total": 16749.55
+  },
+  "F02_where_it_goes": {
+    "question": "Where does my money go?",
+    "categories": [
+      {
+        "category": "Food & Dining",
+        "per_month": 308.33,
+        "share_pct": 25.8
+      },
+      {
+        "category": "Gaming",
+        "per_month": 175.38,
+        "share_pct": 14.7
+      },
+      {
+        "category": "Shopping",
+        "per_month": 174.5,
+        "share_pct": 14.6
+      },
+      {
+        "category": "Transportation",
+        "per_month": 158.37,
+        "share_pct": 13.2
+      },
+      {
+        "category": "Travel",
+        "per_month": 119.56,
+        "share_pct": 10.0
+      },
+      {
+        "category": "Subscriptions",
+        "per_month": 103.83,
+        "share_pct": 8.7
+      },
+      {
+        "category": "Social & Leisure",
+        "per_month": 62.39,
+        "share_pct": 5.2
+      },
+      {
+        "category": "Healthcare",
+        "per_month": 46.95,
+        "share_pct": 3.9
+      },
+      {
+        "category": "Grooming",
+        "per_month": 26.82,
+        "share_pct": 2.2
+      },
+      {
+        "category": "Entertainment",
+        "per_month": 20.26,
+        "share_pct": 1.7
+      }
+    ],
+    "top3_share_pct": 55.0
+  },
+  "F03_trend": {
+    "question": "Am I spending more than before?",
+    "rolling_3m_first": 822.9,
+    "rolling_3m_last": 1777.9,
+    "last_month": 1590.32,
+    "prev_month": 1726.46,
+    "mom_change_pct": -7.9
+  },
+  "F04_mix_shift": {
+    "question": "Which categories are growing or shrinking?",
+    "patchy_months": [
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04"
+    ],
+    "same_day_months": [
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "per_month_by_period": [
+      {
+        "category": "Subscriptions",
+        "patchy": 6.88,
+        "same_day": 233.09,
+        "change": 226.21
+      },
+      {
+        "category": "Food & Dining",
+        "patchy": 218.41,
+        "same_day": 428.23,
+        "change": 209.82
+      },
+      {
+        "category": "Travel",
+        "patchy": 76.28,
+        "same_day": 177.25,
+        "change": 100.97
+      },
+      {
+        "category": "Social & Leisure",
+        "patchy": 41.13,
+        "same_day": 90.74,
+        "change": 49.61
+      },
+      {
+        "category": "Transportation",
+        "patchy": 143.95,
+        "same_day": 177.61,
+        "change": 33.66
+      },
+      {
+        "category": "Grooming",
+        "patchy": 21.38,
+        "same_day": 34.08,
+        "change": 12.7
+      },
+      {
+        "category": "Shopping",
+        "patchy": 171.3,
+        "same_day": 178.78,
+        "change": 7.48
+      },
+      {
+        "category": "Entertainment",
+        "patchy": 35.46,
+        "same_day": 0.0,
+        "change": -35.46
+      },
+      {
+        "category": "Healthcare",
+        "patchy": 72.85,
+        "same_day": 12.42,
+        "change": -60.43
+      },
+      {
+        "category": "Gaming",
+        "patchy": 224.66,
+        "same_day": 109.68,
+        "change": -114.98
+      }
+    ]
+  },
+  "F05_weekdays": {
+    "question": "Which days of the week cost the most?",
+    "avg_per_calendar_day": {
+      "Mon": 39.31,
+      "Tue": 28.93,
+      "Wed": 27.87,
+      "Thu": 22.89,
+      "Fri": 43.97,
+      "Sat": 73.96,
+      "Sun": 38.29
+    },
+    "weekend_share_pct": 40.6,
+    "top_day": "Sat",
+    "other_days_low": 22.89,
+    "other_days_high": 43.97,
+    "median_per_calendar_day": {
+      "Mon": 16,
+      "Tue": 17,
+      "Wed": 15,
+      "Thu": 15,
+      "Fri": 30,
+      "Sat": 36,
+      "Sun": 32
+    },
+    "top_day_is_dearest_in_months": 6,
+    "top_day_in_top2_in_months": 11,
+    "top_day_mean_without_3_biggest": 57.06,
+    "even_weekend_share_pct": 28.6,
+    "permutation_test": {
+      "statistic": "mean spend per calendar day, Sat minus all other days",
+      "observed_gap": 40.43,
+      "days": 426,
+      "top_days": 61,
+      "reshuffles": 10000,
+      "as_large_or_larger": 0,
+      "p_value": 0.0001,
+      "p_value_allowing_for_7_days": 0.0007
+    }
+  },
+  "F06_biggest_purchase": {
+    "question": "Which category and month held my biggest purchase?",
+    "category": "Travel",
+    "month": "2026-08"
+  },
+  "F07_budgets": {
+    "question": "Do I stay within budget?",
+    "app_budget_now": {
+      "note": "the app's budgets at export; superseded by in_force for every page and finding",
+      "by_category": [
+        {
+          "category": "Food & Dining",
+          "budget": 300,
+          "avg": 308.33,
+          "months_over": 7
+        },
+        {
+          "category": "Gaming",
+          "budget": 150,
+          "avg": 175.38,
+          "months_over": 7
+        },
+        {
+          "category": "Grooming",
+          "budget": 30,
+          "avg": 26.82,
+          "months_over": 5
+        },
+        {
+          "category": "Transportation",
+          "budget": 200,
+          "avg": 158.37,
+          "months_over": 4
+        },
+        {
+          "category": "Social & Leisure",
+          "budget": 100,
+          "avg": 62.39,
+          "months_over": 4
+        },
+        {
+          "category": "Healthcare",
+          "budget": 25,
+          "avg": 46.95,
+          "months_over": 4
+        },
+        {
+          "category": "Entertainment",
+          "budget": 50,
+          "avg": 20.26,
+          "months_over": 3
+        },
+        {
+          "category": "Shopping",
+          "budget": 300,
+          "avg": 174.5,
+          "months_over": 2
+        },
+        {
+          "category": "Travel",
+          "budget": 200,
+          "avg": 119.56,
+          "months_over": 2
+        },
+        {
+          "category": "Subscriptions",
+          "budget": 500,
+          "avg": 103.83,
+          "months_over": 1
+        },
+        {
+          "category": "Education",
+          "budget": 60,
+          "avg": 0.0,
+          "months_over": 0
+        },
+        {
+          "category": "Other",
+          "budget": 25,
+          "avg": 0.0,
+          "months_over": 0
+        }
+      ],
+      "budget_total": 1940,
+      "avg_spend_total": 1196.39,
+      "spend_share_of_budget_pct": 61.7,
+      "categories": 12,
+      "over_on_average": [
+        {
+          "category": "Gaming",
+          "avg_minus_budget": 25.38
+        },
+        {
+          "category": "Healthcare",
+          "avg_minus_budget": 21.95
+        },
+        {
+          "category": "Food & Dining",
+          "avg_minus_budget": 8.33
+        }
+      ],
+      "over_total": 55.66,
+      "unused_total": 799.27,
+      "most_unused": {
+        "category": "Subscriptions",
+        "unused": 396.17
+      },
+      "food_budget": 300,
+      "food_months_over": 7,
+      "food_months_over_last6": 6,
+      "recent": {
+        "months": "2026-05 to 2026-10",
+        "spend_total": 1441.88,
+        "spend_share_of_budget_pct": 74.3,
+        "by_category": [
+          {
+            "category": "Food & Dining",
+            "budget": 300,
+            "recent_avg": 428.23,
+            "recent_minus_budget": 128.23
+          },
+          {
+            "category": "Grooming",
+            "budget": 30,
+            "recent_avg": 34.08,
+            "recent_minus_budget": 4.08
+          },
+          {
+            "category": "Social & Leisure",
+            "budget": 100,
+            "recent_avg": 90.74,
+            "recent_minus_budget": -9.26
+          },
+          {
+            "category": "Healthcare",
+            "budget": 25,
+            "recent_avg": 12.42,
+            "recent_minus_budget": -12.58
+          },
+          {
+            "category": "Transportation",
+            "budget": 200,
+            "recent_avg": 177.61,
+            "recent_minus_budget": -22.39
+          },
+          {
+            "category": "Travel",
+            "budget": 200,
+            "recent_avg": 177.25,
+            "recent_minus_budget": -22.75
+          },
+          {
+            "category": "Other",
+            "budget": 25,
+            "recent_avg": 0.0,
+            "recent_minus_budget": -25.0
+          },
+          {
+            "category": "Gaming",
+            "budget": 150,
+            "recent_avg": 109.68,
+            "recent_minus_budget": -40.32
+          },
+          {
+            "category": "Entertainment",
+            "budget": 50,
+            "recent_avg": 0.0,
+            "recent_minus_budget": -50.0
+          },
+          {
+            "category": "Education",
+            "budget": 60,
+            "recent_avg": 0.0,
+            "recent_minus_budget": -60.0
+          },
+          {
+            "category": "Shopping",
+            "budget": 300,
+            "recent_avg": 178.78,
+            "recent_minus_budget": -121.22
+          },
+          {
+            "category": "Subscriptions",
+            "budget": 500,
+            "recent_avg": 233.09,
+            "recent_minus_budget": -266.91
+          }
+        ],
+        "over": [
+          {
+            "category": "Food & Dining",
+            "budget": 300,
+            "recent_avg": 428.23,
+            "recent_minus_budget": 128.23
+          },
+          {
+            "category": "Grooming",
+            "budget": 30,
+            "recent_avg": 34.08,
+            "recent_minus_budget": 4.08
+          }
+        ],
+        "over_total": 132.31,
+        "unused_total": 630.43,
+        "most_unused": {
+          "category": "Subscriptions",
+          "unused": 266.91,
+          "budget": 500
+        }
+      }
+    },
+    "in_force": {
+      "note": "budgets in force at the end of the window (data/budgets.csv); categories in budget totals only",
+      "as_of": "2026-10-31",
+      "excluded": [
+        "Investment",
+        "Bills & Utilities",
+        "Education",
+        "Entertainment"
+      ],
+      "excluded_why": [
+        {
+          "category": "Investment",
+          "reason": "saving"
+        },
+        {
+          "category": "Bills & Utilities",
+          "reason": "no spending"
+        },
+        {
+          "category": "Education",
+          "reason": "no spending"
+        },
+        {
+          "category": "Entertainment",
+          "reason": "none since",
+          "since": "2026-05"
+        }
+      ],
+      "budget_total": 1480.0,
+      "categories": 10,
+      "category_names": [
+        "Food & Dining",
+        "Gaming",
+        "Grooming",
+        "Healthcare",
+        "Other",
+        "Shopping",
+        "Social & Leisure",
+        "Subscriptions",
+        "Transportation",
+        "Travel"
+      ],
+      "avg_spend_total": 1176.13,
+      "by_category": [
+        {
+          "category": "Food & Dining",
+          "budget": 300.0,
+          "avg": 308.33,
+          "months_over": 7,
+          "recent_avg": 428.23,
+          "months_over_recent": 6
+        },
+        {
+          "category": "Gaming",
+          "budget": 150.0,
+          "avg": 175.38,
+          "months_over": 7,
+          "recent_avg": 109.68,
+          "months_over_recent": 1
+        },
+        {
+          "category": "Grooming",
+          "budget": 30.0,
+          "avg": 26.82,
+          "months_over": 5,
+          "recent_avg": 34.08,
+          "months_over_recent": 4
+        },
+        {
+          "category": "Transportation",
+          "budget": 200.0,
+          "avg": 158.37,
+          "months_over": 4,
+          "recent_avg": 177.61,
+          "months_over_recent": 3
+        },
+        {
+          "category": "Social & Leisure",
+          "budget": 100.0,
+          "avg": 62.39,
+          "months_over": 4,
+          "recent_avg": 90.74,
+          "months_over_recent": 3
+        },
+        {
+          "category": "Healthcare",
+          "budget": 25.0,
+          "avg": 46.95,
+          "months_over": 4,
+          "recent_avg": 12.42,
+          "months_over_recent": 1
+        },
+        {
+          "category": "Subscriptions",
+          "budget": 150.0,
+          "avg": 103.83,
+          "months_over": 3,
+          "recent_avg": 233.09,
+          "months_over_recent": 3
+        },
+        {
+          "category": "Shopping",
+          "budget": 300.0,
+          "avg": 174.5,
+          "months_over": 2,
+          "recent_avg": 178.78,
+          "months_over_recent": 1
+        },
+        {
+          "category": "Travel",
+          "budget": 200.0,
+          "avg": 119.56,
+          "months_over": 2,
+          "recent_avg": 177.25,
+          "months_over_recent": 2
+        },
+        {
+          "category": "Other",
+          "budget": 25.0,
+          "avg": 0.0,
+          "months_over": 0,
+          "recent_avg": 0.0,
+          "months_over_recent": 0
+        }
+      ],
+      "food_budget": 300.0,
+      "food_months_over": 7,
+      "food_months_over_last6": 6,
+      "months_total_over": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "months_total_over_window": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "recent": {
+        "months": "2026-05 to 2026-10",
+        "spend_total": 1441.88,
+        "spend_share_of_budget_pct": 97.4,
+        "by_category": [
+          {
+            "category": "Food & Dining",
+            "budget": 300.0,
+            "recent_avg": 428.23,
+            "recent_minus_budget": 128.23
+          },
+          {
+            "category": "Subscriptions",
+            "budget": 150.0,
+            "recent_avg": 233.09,
+            "recent_minus_budget": 83.09
+          },
+          {
+            "category": "Grooming",
+            "budget": 30.0,
+            "recent_avg": 34.08,
+            "recent_minus_budget": 4.08
+          },
+          {
+            "category": "Social & Leisure",
+            "budget": 100.0,
+            "recent_avg": 90.74,
+            "recent_minus_budget": -9.26
+          },
+          {
+            "category": "Healthcare",
+            "budget": 25.0,
+            "recent_avg": 12.42,
+            "recent_minus_budget": -12.58
+          },
+          {
+            "category": "Transportation",
+            "budget": 200.0,
+            "recent_avg": 177.61,
+            "recent_minus_budget": -22.39
+          },
+          {
+            "category": "Travel",
+            "budget": 200.0,
+            "recent_avg": 177.25,
+            "recent_minus_budget": -22.75
+          },
+          {
+            "category": "Other",
+            "budget": 25.0,
+            "recent_avg": 0.0,
+            "recent_minus_budget": -25.0
+          },
+          {
+            "category": "Gaming",
+            "budget": 150.0,
+            "recent_avg": 109.68,
+            "recent_minus_budget": -40.32
+          },
+          {
+            "category": "Shopping",
+            "budget": 300.0,
+            "recent_avg": 178.78,
+            "recent_minus_budget": -121.22
+          }
+        ],
+        "over": [
+          {
+            "category": "Food & Dining",
+            "budget": 300.0,
+            "recent_avg": 428.23,
+            "recent_minus_budget": 128.23
+          },
+          {
+            "category": "Subscriptions",
+            "budget": 150.0,
+            "recent_avg": 233.09,
+            "recent_minus_budget": 83.09
+          },
+          {
+            "category": "Grooming",
+            "budget": 30.0,
+            "recent_avg": 34.08,
+            "recent_minus_budget": 4.08
+          }
+        ],
+        "over_total": 215.4,
+        "unused_total": 253.52,
+        "most_unused": {
+          "category": "Shopping",
+          "unused": 121.22,
+          "budget": 300.0
+        }
+      },
+      "changed_after_window": [
+        {
+          "category": "Bills & Utilities",
+          "from": 50.0,
+          "to": 1,
+          "on": "2026-11-14"
+        },
+        {
+          "category": "Subscriptions",
+          "from": 150.0,
+          "to": 500,
+          "on": "2026-11-14"
+        }
+      ]
+    }
+  },
+  "F08_forecast": {
+    "question": "How much will I spend next month?",
+    "month": "2026-11",
+    "forecast": 1777.9,
+    "low": 1487.44,
+    "high": 2068.37,
+    "method": "3-month average"
+  },
+  "F09_investing": {
+    "question": "How much do I put away?",
+    "share_of_outflow_pct": 22.4,
+    "share_of_money_logged_patchy_pct": 35.5,
+    "share_of_money_logged_same_day_pct": 4.4,
+    "money_logged_change_pct": -3.9
+  },
+  "F10_this_month": {
+    "question": "Where am I this month?",
+    "month": "2026-11",
+    "spent_so_far": 1307.8,
+    "days_elapsed": 25,
+    "days_in_month": 30,
+    "run_rate": 1569.36,
+    "forecast": 1777.9,
+    "last_full_day": "2026-11-25",
+    "export_sgt": "2026-11-26T08:51+08:00",
+    "note": "full days only: the day of the export is left out"
+  },
+  "F11_habits": {
+    "question": "What are my spending habits (bought in 6+ of 14 months)?",
+    "min_months": 6,
+    "top": [
+      {
+        "label": "Ride-hailing",
+        "category": "Transportation",
+        "months": 14,
+        "times": 90,
+        "per_month": 156.42,
+        "share_pct": 13.1
+      },
+      {
+        "label": "In-game purchases",
+        "category": "Gaming",
+        "months": 11,
+        "times": 80,
+        "per_month": 138.35,
+        "share_pct": 11.6
+      },
+      {
+        "label": "Fast food",
+        "category": "Food & Dining",
+        "months": 13,
+        "times": 47,
+        "per_month": 52.62,
+        "share_pct": 4.4
+      },
+      {
+        "label": "Haircut",
+        "category": "Grooming",
+        "months": 11,
+        "times": 16,
+        "per_month": 16.93,
+        "share_pct": 1.4
+      },
+      {
+        "label": "Billiards",
+        "category": "Social & Leisure",
+        "months": 9,
+        "times": 15,
+        "per_month": 11.23,
+        "share_pct": 0.9
+      }
+    ],
+    "habit_count": 6,
+    "habit_share_pct": 32.0,
+    "top_per_month": 156.42
+  },
+  "F12_no_spend_days": {
+    "question": "How often do I spend nothing?",
+    "per_month_avg": 7.2,
+    "first3_avg": 9.3,
+    "last3_avg": 2.3,
+    "caveat": "a day with no entry is not proof of no spending, especially before May 2026"
+  },
+  "A01_volume_vs_price": {
+    "question": "Did spending rise because I buy more often or pay more each time?",
+    "patchy": "2025-09 to 2026-04",
+    "same_day": "2026-05 to 2026-10",
+    "spend_patchy": 1012.28,
+    "spend_same_day": 1441.88,
+    "purchases_patchy": 41.0,
+    "purchases_same_day": 61.0,
+    "avg_ticket_patchy": 24.69,
+    "avg_ticket_same_day": 23.64,
+    "volume_effect": 483.27,
+    "price_effect": -53.67,
+    "food_purchases_patchy": 13.25,
+    "food_ticket_patchy": 16.48,
+    "food_purchases_same_day": 34.67,
+    "food_ticket_same_day": 12.35
+  },
+  "A02_ticket_distribution": {
+    "question": "Is the average purchase misleading?",
+    "mean_ticket": 24.13,
+    "median_ticket": 16,
+    "purchases": 694,
+    "bands": [
+      {
+        "band": "Under S$5",
+        "purchases": 39,
+        "share_of_purchases_pct": 5.6,
+        "share_of_spend_pct": 0.8
+      },
+      {
+        "band": "S$5 to S$10",
+        "purchases": 149,
+        "share_of_purchases_pct": 21.5,
+        "share_of_spend_pct": 6.5
+      },
+      {
+        "band": "S$10 to S$20",
+        "purchases": 269,
+        "share_of_purchases_pct": 38.8,
+        "share_of_spend_pct": 24.6
+      },
+      {
+        "band": "S$20 to S$45",
+        "purchases": 166,
+        "share_of_purchases_pct": 23.9,
+        "share_of_spend_pct": 28.1
+      },
+      {
+        "band": "S$45 to S$100",
+        "purchases": 50,
+        "share_of_purchases_pct": 7.2,
+        "share_of_spend_pct": 18.8
+      },
+      {
+        "band": "S$100 or more",
+        "purchases": 21,
+        "share_of_purchases_pct": 3.0,
+        "share_of_spend_pct": 21.2
+      }
+    ],
+    "big_purchases": {
+      "threshold": 45,
+      "count": 71,
+      "per_month": 5.1,
+      "share_of_purchases_pct": 10.2,
+      "share_of_spend_pct": 40.0
+    }
+  },
+  "A03_concentration": {
+    "question": "Is spending many small buys or a few big ones?",
+    "top10pct_share": 39.7,
+    "top20pct_share": 53.9
+  },
+  "A04_predictability": {
+    "question": "Which categories are predictable and which are erratic?",
+    "note": "coefficient of variation of monthly totals (population SD / mean); categories averaging S$20+ a month",
+    "by_category": [
+      {
+        "category": "Food & Dining",
+        "mean": 308.33,
+        "cv": 0.4
+      },
+      {
+        "category": "Transportation",
+        "mean": 158.37,
+        "cv": 0.41
+      },
+      {
+        "category": "Grooming",
+        "mean": 26.82,
+        "cv": 0.52
+      },
+      {
+        "category": "Shopping",
+        "mean": 174.5,
+        "cv": 0.57
+      },
+      {
+        "category": "Gaming",
+        "mean": 175.38,
+        "cv": 0.6
+      },
+      {
+        "category": "Social & Leisure",
+        "mean": 62.39,
+        "cv": 0.78
+      },
+      {
+        "category": "Travel",
+        "mean": 119.56,
+        "cv": 1.26
+      },
+      {
+        "category": "Subscriptions",
+        "mean": 103.83,
+        "cv": 1.55
+      },
+      {
+        "category": "Healthcare",
+        "mean": 46.95,
+        "cv": 1.68
+      },
+      {
+        "category": "Entertainment",
+        "mean": 20.26,
+        "cv": 1.83
+      }
+    ]
+  },
+  "A05_data_quality": {
+    "question": "How reliable is this data?",
+    "batch_entered": 128,
+    "batch_entered_on": "2025-11-11",
+    "same_day_pct_nov25_apr26": 22.8,
+    "same_day_pct_may_oct26": 95.4,
+    "same_day_pct_months_before": [
+      "2025-11",
+      "2026-04"
+    ],
+    "same_day_pct_months_after": [
+      "2026-05",
+      "2026-10"
+    ],
+    "logged_days_first3": 21.0,
+    "logged_days_last3": 28.3,
+    "duplicates_confirmed_real": 1,
+    "entries_total": 790,
+    "entries_to_data_date": 789,
+    "batch_first_day": "2025-08-11",
+    "batch_last_day": "2025-11-09",
+    "logged_days_early_avg": 20.8,
+    "logged_days_recent_avg": 26.7,
+    "investing_entries_full_months": 13,
+    "log_timing_counts": {
+      "Same day": 456,
+      "Next day": 78,
+      "Within a week": 109,
+      "Later": 19,
+      "Batch-entered": 128
+    },
+    "same_day_pct_range_before": [
+      0.0,
+      37.3
+    ],
+    "same_day_pct_range_after": [
+      88.9,
+      100.0
+    ]
+  },
+  "A06_outlier_month": {
+    "question": "Which month was unusual, and what drove it?",
+    "month": "2026-08",
+    "spend": 2016.93,
+    "z_score": 2.11,
+    "vs_month": "2026-07",
+    "change": 1087.07,
+    "biggest_category_changes": [
+      {
+        "category": "Travel",
+        "change": 455.25
+      },
+      {
+        "category": "Gaming",
+        "change": 267.0
+      },
+      {
+        "category": "Food & Dining",
+        "change": 242.77
+      },
+      {
+        "category": "Shopping",
+        "change": 183.85
+      }
+    ]
+  },
+  "A07_within_month": {
+    "question": "Do I spend more early or late in the month?",
+    "first_half_share_pct": 54.1,
+    "second_half_share_pct": 45.9,
+    "note": "the 1st-15th has 15 days; the 16th-end has 13-16, so compare per day",
+    "per_day_first_half": 43.15,
+    "per_day_second_half": 35.59
+  },
+  "A08_forecast_accuracy": {
+    "question": "How accurate is the forecast?",
+    "mae_by_method": {
+      "last month": 319.81,
+      "3-month average": 290.47,
+      "6-month average": 313.23,
+      "6-month trend line": 339.0,
+      "long-run average": 392.55
+    },
+    "test_months": 8,
+    "chosen_method": "3-month average",
+    "mae": 290.47,
+    "mape_pct": 20.0,
+    "mae_pct_of_avg_test_month": 20.7,
+    "worst_month": "2026-08",
+    "worst_abs_error": 911.08,
+    "worst_predicted": 1105.85,
+    "worst_actual": 2016.93,
+    "mae_without_worst": 201.81,
+    "rival_mae_low": 313.23,
+    "rival_mae_high": 339.0,
+    "first_test_month": "2026-03",
+    "last_test_month": "2026-10",
+    "benchmark_mae": 392.55,
+    "benchmark_method": "long-run average"
+  },
+  "A09_logging_adjusted": {
+    "question": "How much of the rise is better logging?",
+    "spend_per_logged_day_first4": 42.79,
+    "spend_per_logged_day_last3": 62.75,
+    "rolling_3m_rise_ratio": 2.16,
+    "logged_days_ratio": 1.35,
+    "spend_per_logged_day_first3": 39.19,
+    "spend_per_logged_day_ratio_first3_last3": 1.6,
+    "logging_share_of_rise_pct": 38.9
+  },
+  "A10_what_if": {
+    "question": "What would I save a year by bringing Food back to budget and halving ride-hailing?",
+    "food_recent_per_month": 428.23,
+    "food_budget": 300.0,
+    "ride_hailing_recent_per_month": 177.61,
+    "annual_saving": 2604.4
+  },
+  "EVIDENCE": {
+    "top_day_patchy": {
+      "ratio": 1.89,
+      "p_value": 0.0018
+    },
+    "top_day_same_day": {
+      "ratio": 2.5,
+      "p_value": 0.001
+    },
+    "top_day_beats_other_day_prob": 0.657,
+    "big_share_ci95": [
+      32.7,
+      46.8
+    ],
+    "food_recent": {
+      "mean": 428.24,
+      "sd": 93.71,
+      "ci95": [
+        329.89,
+        526.58
+      ],
+      "p_vs_budget": 0.02,
+      "months": 6,
+      "by_month": [
+        361.14,
+        387.64,
+        310.38,
+        553.15,
+        518.57,
+        438.53
+      ]
+    },
+    "forecast": {
+      "mean_signed_error": 156.33,
+      "months_forecast_low": 6,
+      "test_months": 8,
+      "held_within_typical_error": 5,
+      "wins_vs_rivals": {
+        "last month": 5,
+        "6-month average": 5,
+        "6-month trend line": 5
+      },
+      "sign_test_p_best_rival": 0.727,
+      "over_plan_only_because_of_the_biggest_purchase": true
+    },
+    "size_groups": {
+      "Under S$10": {
+        "purchases_a_month_before": 8.2,
+        "spend_a_month_before": 56.37,
+        "avg_purchase_before": 6.83,
+        "purchases_a_month_after": 20.3,
+        "spend_a_month_after": 128.21,
+        "avg_purchase_after": 6.31
+      },
+      "S$10 to S$45": {
+        "purchases_a_month_before": 27.9,
+        "spend_a_month_before": 577.08,
+        "avg_purchase_before": 20.7,
+        "purchases_a_month_after": 35.3,
+        "spend_a_month_after": 703.44,
+        "avg_purchase_after": 19.91
+      },
+      "S$45 or more": {
+        "purchases_a_month_before": 4.9,
+        "spend_a_month_before": 378.84,
+        "avg_purchase_before": 77.71,
+        "purchases_a_month_after": 5.3,
+        "spend_a_month_after": 610.23,
+        "avg_purchase_after": 114.42
+      }
+    },
+    "rise_split": {
+      "net_rise": 429.6,
+      "food_plus_subscriptions": 436.03,
+      "net_rise_pct": 42.4
+    },
+    "logging_share_halves_pct": 70.6,
+    "logged_days_by_kind": {
+      "before": {
+        "big_buy_days_a_month": 4.5,
+        "small_only_days_a_month": 16.12
+      },
+      "after": {
+        "big_buy_days_a_month": 4.83,
+        "small_only_days_a_month": 21.83
+      }
+    },
+    "logging_estimate": {
+      "method": "extra days with an entry a month x spend on buys under S$45 per logged day; low end at the before rate, high end at the after rate plus the extra buys of S$45 or more a month at the after average",
+      "logged_days_before": 20.75,
+      "logged_days_after": 26.67,
+      "extra_logged_days_a_month": 5.92,
+      "small_spend_per_logged_day_before": 30.53,
+      "small_spend_per_logged_day_after": 31.19,
+      "extra_big_buys_a_month": 0.46,
+      "avg_big_buy_before": 77.71,
+      "avg_big_buy_after": 114.42,
+      "net_rise": 429.59,
+      "low": 180.62,
+      "high": 236.96,
+      "low_pct": 42.0,
+      "high_pct": 55.2,
+      "either": 56.34,
+      "rest": 192.63,
+      "rest_from_pricier_big_buys": 178.95,
+      "logged_days_by_month_after": [
+        23,
+        25,
+        27,
+        28,
+        27,
+        30
+      ],
+      "low_ci95": [
+        97.95,
+        262.11
+      ]
+    },
+    "top_day_share_pct": 26.9,
+    "decision": {
+      "new_food_budget": 420,
+      "new_subscriptions_budget": 250,
+      "food_months_over_new_budget_last6": 3,
+      "food_months_over_old_budget_last6": 6,
+      "subscriptions_months_over_new_budget_last6": 3,
+      "change1_months_over_either_last6": 4,
+      "subscriptions_recent_a_month": 233.09,
+      "planned_total": 1700.0,
+      "discretionary_categories": [
+        "Shopping",
+        "Gaming",
+        "Entertainment",
+        "Subscriptions"
+      ],
+      "discretionary_big_spend_recent_a_month": 324.88,
+      "discretionary_big_count_recent_a_month": 2.7,
+      "discretionary_big_spend_target": 270,
+      "fast_food_recent_a_month": 54.95,
+      "ride_hailing_recent_a_month": 177.61,
+      "ride_hailing_target": 130,
+      "ride_hailing_trips_recent": 47,
+      "ride_hailing_weeks_recent": 26.29,
+      "ride_hailing_trips_a_week_recent": 1.79,
+      "ride_hailing_max_trips_a_week": 1
+    },
+    "discretionary_big_count": 36,
+    "discretionary_big_share_pct": 21.0,
+    "big_buys_shifted_to": [
+      "Subscriptions",
+      "Travel"
+    ],
+    "ride_hailing": {
+      "definition": "Transportation entries for a ride-hailing app, any spelling (brand list: scripts/build_db.py)",
+      "trips_window": 90,
+      "per_month_window": 156.42,
+      "per_month_recent": 177.61,
+      "trips_recent": 47,
+      "trips_a_week_recent": 1.79,
+      "food_delivery_via_ride_app_per_month_window": 15.51
+    },
+    "fast_food": {
+      "definition": "Food & Dining entries at burger and fried-chicken chains (brand list: scripts/build_db.py)",
+      "orders_window": 47,
+      "total_window": 736.71,
+      "per_month_window": 52.62,
+      "recent_a_month": 54.95
+    },
+    "subscriptions_start": {
+      "month": "2026-04",
+      "next_month": "2026-05",
+      "gaming_fell_next_month": true
+    }
+  },
+  "_meta": {
+    "entries": 790,
+    "last_day": "2026-11-26",
+    "data_sha256": "8db77b98ee622824514fbd0376f77e073c5e3d5adccd09b2a33f2eafa758bed2",
+    "full_months": 14,
+    "first_day": "2025-08-11",
+    "last_full_day": "2026-11-25",
+    "window": [
+      "2025-09",
+      "2026-10"
+    ],
+    "backup": "spendtrack-backup-2026-11-26.json",
+    "backup_sha256": "49fdd200c0239fb7813b71320dd80f303edf41971f0cbd2e15bbaf86ef63e0cb",
+    "pinned_backup": true,
+    "export_date": "2026-11-26T00:51:24.899Z",
+    "export_sgt": "2026-11-26T08:51+08:00"
+  }
+}

@@ -1,0 +1,54 @@
+table Verdicts
+	lineageTag: 3bf703f2-91a3-56ef-8f92-d6829fe703ea
+
+	column Finding
+		dataType: string
+		lineageTag: a18ccaf7-c3ba-58ae-8120-0058b73cf422
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Finding]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Verdict
+		dataType: string
+		lineageTag: a859979b-9c41-5cfa-b32c-2b0be1eed124
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Verdict]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Evidence
+		dataType: string
+		lineageTag: 00f07f27-c6ef-5474-84fd-058009b65379
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Evidence]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: fb4e646f-f081-50fd-8281-1003b0e8ccd1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Verdicts = calculated
+		mode: import
+		source =
+				DATATABLE ( "Finding", STRING, "Verdict", STRING, "Evidence", STRING, "Order", INTEGER, {
+				    { "Saturday is the costliest day", "Holds", "Costliest in both logging periods (1.9× and 2.5× other days); p < 0.01, allowing for 7 days.", 1 },
+				    { "1 in 10 buys, 40% of the money", "Holds", "Allowing for chance (a resampling check), the 40% could be anywhere from 33% to 47%.", 2 },
+				    { "Food over its S$300 budget", "Holds", "Over in 6 of 6 months; allowing for chance, the S$428 average could be S$330 to S$527.", 3 },
+				    { "Spending rose S$430 a month", "About half logging", "42% to 55% (S$181 to S$237), without and with the 0.5 extra big buys a month, if the extra days were missed before. Allowing for chance, the S$181 could be S$98 to S$262. A simple split of these halves gave 71%.", 4 },
+				    { "Logged investing fell as spending rose", "Unclear", "Spending plus investing logged fell 4%: money may have moved from investing to spending, or investing moved outside the app.", 5 },
+				    { "Subscriptions up, gaming down", "Partly a new label", "Subscriptions has no entries before April 2026; gaming fell in May 2026, the month after Subscriptions began.", 6 },
+				    { "Forecast S$1,778", "Close call", "Smallest typical miss, but it beat each rival in only 5 of 8 months (p = 0.73); every method is re-scored when the window moves to include November.", 7 }
+				} )

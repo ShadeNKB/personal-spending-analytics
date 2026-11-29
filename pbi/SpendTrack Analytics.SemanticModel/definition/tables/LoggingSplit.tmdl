@@ -1,0 +1,49 @@
+table LoggingSplit
+	lineageTag: a67706cb-ebca-5e3f-871d-54858788f1b8
+
+	column Method
+		dataType: string
+		lineageTag: b8a2bd45-4ae9-54b1-b29a-383b9611a8d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Method]
+		sortByColumn: MethodOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column MethodOrder
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 0b51c5cc-a4a3-5bc2-b9a1-0e66e6cca1c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MethodOrder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Part
+		dataType: string
+		lineageTag: 1675fb8d-549e-5fff-9422-fad1d7778e2c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Part]
+		sortByColumn: PartOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartOrder
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 8bd80a1c-33c9-50b0-9dcd-50016cdc808e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PartOrder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LoggingSplit = calculated
+		mode: import
+		source =
+				DATATABLE ( "Method", STRING, "MethodOrder", INTEGER, "Part", STRING, "PartOrder", INTEGER, { { "The rise", 1, "More days logged", 1 }, { "The rise", 1, "Could be either", 2 }, { "The rise", 1, "Other: mostly pricier big buys", 3 } } )

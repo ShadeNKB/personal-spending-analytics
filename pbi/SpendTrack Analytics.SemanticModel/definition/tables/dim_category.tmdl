@@ -1,0 +1,60 @@
+table dim_category
+	lineageTag: 9b15bafc-33eb-540e-9032-b37dd62d24ac
+
+	column category
+		dataType: string
+		lineageTag: 68f28bd3-a3a5-57cf-83ae-f54d856cc3d4
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column monthly_budget
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 24b5a2c0-cd97-5624-aea6-8877bbfb2449
+		summarizeBy: none
+		sourceColumn: monthly_budget
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_in_force
+		dataType: decimal
+		formatString: \S$#,0.00
+		lineageTag: 2e0763f8-daeb-5b0c-8823-8adfcac26ab2
+		summarizeBy: none
+		sourceColumn: budget_in_force
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_flag =
+			VAR c = dim_category[category]
+			VAR b = dim_category[budget_in_force]
+			VAR months = COUNTROWS ( SUMMARIZE ( FILTER ( dim_date, dim_date[logging_period] = "Same-day logging" && dim_date[full_month] = 1 ), dim_date[month] ) )
+			VAR spend =
+			    SUMX (
+			        FILTER ( fact_entries, fact_entries[category] = c && fact_entries[flow] = "spend"
+			            && RELATED ( dim_date[logging_period] ) = "Same-day logging" && RELATED ( dim_date[full_month] ) = 1 ),
+			        fact_entries[amount]
+			    )
+			RETURN
+			    c & IF ( b > 0 && DIVIDE ( spend, months ) > b, " ▲" )
+		dataType: string
+		lineageTag: 80cc6061-9fa9-5a4e-9b12-9db1a72b4a4c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\dim_category.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Blanks = Table.TransformColumns ( Promoted, {}, each if _ = "" then null else _ ),
+				    Kept = Table.SelectColumns ( Blanks, {"category", "monthly_budget", "budget_in_force"} ),
+				    Typed = Table.TransformColumnTypes ( Kept, {{"category", type text}, {"monthly_budget", Currency.Type}, {"budget_in_force", Currency.Type}}, "en-US" )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
