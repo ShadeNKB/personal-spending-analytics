@@ -105,7 +105,7 @@ Have a [SpendTrack](https://github.com/ShadeNKB/spending-budgeting-tracker) back
 
 ## How it was checked
 
-- **Computed twice.** The queries in [`sql/`](sql) and [`reference_answers.py`](scripts/reference_answers.py) (its own SQL, plus Python for the statistics) work out the headline numbers separately, and [`test_reconcile.py`](scripts/test_reconcile.py) compares them. With its checks of the window, the trial rule, the file format and the privacy rules, 186 checks pass on the pinned data. `refresh.py` stops before the report if one fails.
+- **Computed twice.** The queries in [`sql/`](sql) and [`reference_answers.py`](scripts/reference_answers.py) (its own SQL, plus Python for the statistics) work out the headline numbers separately, and [`test_reconcile.py`](scripts/test_reconcile.py) compares them. With its checks of the window, the trial rule, the file format and the privacy rules, 187 checks pass on the pinned data. `refresh.py` stops before the report if one fails.
 - **Pinned input.** The analysis names one backup by file name and SHA-256. Run twice on it, the scripts write the same bytes, and those are the bytes published here.
 - **Words checked too.** The generator stops if the data no longer supports a claim written in a page title.
 - **Adversarial review.** AI reviewers, in roles such as a sceptical analyst, tried to break each finding. What changed is listed at the end of [FINDINGS.md](docs/FINDINGS.md).

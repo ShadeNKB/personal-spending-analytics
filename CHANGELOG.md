@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `reference_answers.json` names the categories behind the unusual month without their amounts.
+- `docs/REPRODUCE.md` says exactly which totals are left out.
+
 ## 1.0.0
 
 First public release: the analysis of Sep 2025 to Oct 2026, as it stood on 28 Nov 2026 (report version 1.3.2).

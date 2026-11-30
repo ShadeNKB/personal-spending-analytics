@@ -51,7 +51,7 @@ def keys_of(x):
 
 # Keys that once held a single purchase, a grand total or a group of a few purchases. They must not come back.
 TOO_PERSONAL = {"top5", "total_amount", "subscriptions_big_charges", "spend_total_by_month", "top10pct_min_amount",
-                "big_buys_by_category", "gaming_next_month", "item", "itemName", "item_name", "notes"}
+                "big_buys_by_category", "biggest_category_changes", "gaming_next_month", "item", "itemName", "item_name", "notes"}
 
 
 class SampleData(unittest.TestCase):

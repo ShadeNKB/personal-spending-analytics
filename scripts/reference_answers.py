@@ -348,7 +348,8 @@ bridge = q(f"""SELECT f.category, SUM(CASE WHEN d.month = ? THEN f.amount ELSE 0
 A["A06_outlier_month"] = {
     "question": "Which month was unusual, and what drove it?",
     "month": peak, "spend": tot[peak], "z_score": round((tot[peak] - mu) / sd, 2), "vs_month": prev, "change": round(tot[peak] - tot[prev], 2),
-    "biggest_category_changes": [{"category": c, "change": round(v, 2)} for c, v in bridge],
+    # Names only: beside the biggest purchase's category and month, an amount would give that purchase away.
+    "led_by": [c for c, _ in bridge],
 }
 half = dict(q(f"SELECT d.month_half, SUM(f.amount) {J} WHERE {SPEND} GROUP BY 1"))
 A["A07_within_month"] = {

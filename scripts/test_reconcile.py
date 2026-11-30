@@ -271,7 +271,7 @@ anywhere = [i for (i,) in con.execute("SELECT DISTINCT LOWER(TRIM(item)) FROM fa
             if len(i) >= 4 and i not in labels and i not in allowed and re.search(r"(?<![a-z])" + re.escape(i) + r"(?![a-z])", text)]
 check("item names anywhere in reference_answers.json's text (count only)", len(anywhere), 0)
 # No single purchase and no grand total: the keys that held them must not come back.
-for key in ("top5", "total_amount", "subscriptions_big_charges", "spend_total_by_month", "top10pct_min_amount", "big_buys_by_category"):
+for key in ("top5", "total_amount", "subscriptions_big_charges", "spend_total_by_month", "top10pct_min_amount", "big_buys_by_category", "biggest_category_changes"):
     check(f"{key} is not in reference_answers.json", f'"{key}"' in text, False)
 # Q6: investing only as shares. LF only, like every file the build writes.
 check("S$ investing keys in reference_answers.json", sorted(k for k in REF["F09_investing"] if not (k.endswith("_pct") or k == "question")), [])

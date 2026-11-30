@@ -915,23 +915,11 @@
     "z_score": 2.11,
     "vs_month": "2026-07",
     "change": 1087.07,
-    "biggest_category_changes": [
-      {
-        "category": "Travel",
-        "change": 455.25
-      },
-      {
-        "category": "Gaming",
-        "change": 267.0
-      },
-      {
-        "category": "Food & Dining",
-        "change": 242.77
-      },
-      {
-        "category": "Shopping",
-        "change": 183.85
-      }
+    "led_by": [
+      "Travel",
+      "Gaming",
+      "Food & Dining",
+      "Shopping"
     ]
   },
   "A07_within_month": {
