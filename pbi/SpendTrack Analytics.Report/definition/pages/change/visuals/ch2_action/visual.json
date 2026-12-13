@@ -7,7 +7,7 @@
     "z": 5000,
     "width": 400,
     "height": 152,
-    "tabOrder": 5000
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "textbox",
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontSize": "9pt",
                       "fontFamily": "Segoe UI Semibold",
-                      "color": "#2a78d6"
+                      "color": "#266ec5"
                     }
                   },
                   {

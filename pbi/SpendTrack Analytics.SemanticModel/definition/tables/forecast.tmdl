@@ -1,6 +1,7 @@
 table forecast
 	lineageTag: 8211f5ec-1792-59eb-b7a3-3ae73d64789e
 
+	/// Month as yyyy-mm.
 	column month
 		dataType: string
 		lineageTag: d9444e2b-6d68-59bf-8b24-ac4fe009c701
@@ -9,6 +10,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Month name and year.
 	column month_name
 		dataType: string
 		lineageTag: 75090ac7-b2bf-5565-9ae1-6164e4cece7b
@@ -18,6 +20,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Actual spend in the month (blank for the forecast month).
 	column actual
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -27,6 +30,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The forecast for the month after the window.
 	column forecast
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -36,6 +40,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Forecast less the chosen method's typical error.
 	column low
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -45,6 +50,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Forecast plus the chosen method's typical error.
 	column high
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -54,6 +60,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The forecast method chosen by the backtest.
 	column method
 		dataType: string
 		lineageTag: 2d553be1-4167-5b72-9fc8-b3c3bb8e14d8
@@ -62,6 +69,7 @@ table forecast
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Short month label for axes.
 	column month_short =
 			VAR d = DATE ( VALUE ( LEFT ( forecast[month], 4 ) ), VALUE ( RIGHT ( forecast[month], 2 ) ), 1 )
 			RETURN

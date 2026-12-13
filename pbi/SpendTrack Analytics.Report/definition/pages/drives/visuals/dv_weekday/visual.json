@@ -294,6 +294,13 @@
                   "Value": "'front'"
                 }
               }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.0D"
+                }
+              }
             }
           },
           "selector": {

@@ -7,7 +7,7 @@
     "z": 7000,
     "width": 440,
     "height": 252,
-    "tabOrder": 7000
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "barChart",
@@ -219,7 +219,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#86b6ef'"
+                      "Value": "'#71a7ef'"
                     }
                   }
                 }
@@ -260,7 +260,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#c3c2b7'"
+                      "Value": "'#8a8878'"
                     }
                   }
                 }

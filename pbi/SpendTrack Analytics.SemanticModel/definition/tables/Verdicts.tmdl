@@ -1,6 +1,7 @@
 table Verdicts
 	lineageTag: 3bf703f2-91a3-56ef-8f92-d6829fe703ea
 
+	/// A finding of the report (page 8).
 	column Finding
 		dataType: string
 		lineageTag: a18ccaf7-c3ba-58ae-8120-0058b73cf422
@@ -11,6 +12,7 @@ table Verdicts
 
 		annotation SummarizationSetBy = Automatic
 
+	/// How sure the finding is.
 	column Verdict
 		dataType: string
 		lineageTag: a859979b-9c41-5cfa-b32c-2b0be1eed124
@@ -20,6 +22,7 @@ table Verdicts
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The evidence behind the verdict.
 	column Evidence
 		dataType: string
 		lineageTag: 00f07f27-c6ef-5474-84fd-058009b65379

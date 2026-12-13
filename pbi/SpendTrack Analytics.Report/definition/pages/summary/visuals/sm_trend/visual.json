@@ -7,7 +7,7 @@
     "z": 5000,
     "width": 776,
     "height": 296,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "lineStackedColumnComboChart",
@@ -216,7 +216,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#c3c2b7'"
+                      "Value": "'#8a8878'"
                     }
                   }
                 }

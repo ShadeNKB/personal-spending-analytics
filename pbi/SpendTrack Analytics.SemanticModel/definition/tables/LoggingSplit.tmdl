@@ -1,6 +1,7 @@
 table LoggingSplit
 	lineageTag: a67706cb-ebca-5e3f-871d-54858788f1b8
 
+	/// How the logging share is counted (page 1).
 	column Method
 		dataType: string
 		lineageTag: b8a2bd45-4ae9-54b1-b29a-383b9611a8d1
@@ -22,6 +23,7 @@ table LoggingSplit
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Part of the rise: more days logged, could be either, or other.
 	column Part
 		dataType: string
 		lineageTag: 1675fb8d-549e-5fff-9422-fad1d7778e2c

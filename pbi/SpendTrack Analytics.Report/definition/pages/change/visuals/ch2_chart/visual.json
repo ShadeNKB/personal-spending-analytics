@@ -7,7 +7,7 @@
     "z": 6000,
     "width": 400,
     "height": 384,
-    "tabOrder": 6000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "columnChart",
@@ -265,6 +265,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'front'"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.0D"
                 }
               }
             }

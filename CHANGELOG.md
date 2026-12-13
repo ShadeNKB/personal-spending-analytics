@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
-- `reference_answers.json` names the categories behind the unusual month without their amounts.
-- `docs/REPRODUCE.md` says exactly which totals are left out.
+A quality pass on the report, as it stood on 13 Dec 2026 (report version 1.4). No number or word in the findings changed.
+
+- Colours that pass contrast checks: a darker blue for blue text, a context grey and a palest step that meet their contrast floors, and solid reference lines. The palette was checked for colour-blind separation.
+- A cleaner, documented model: the 54 measures no page used are removed, and every measure and visible column has a description (`scripts/model_docs.py`); the build stops if one is missing. Helper measures and the fact table's keys are hidden.
+- Keyboard and screen-reader order follows the reading order of each page.
+- `reference_answers.json` names the categories behind the unusual month without their amounts, and `docs/REPRODUCE.md` says exactly which totals are left out.
 
 ## 1.0.0
 

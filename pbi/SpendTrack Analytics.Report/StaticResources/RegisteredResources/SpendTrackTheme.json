@@ -2,27 +2,27 @@
   "name": "SpendTrack",
   "dataColors": [
     "#2a78d6",
-    "#898781",
+    "#8a8878",
     "#184f95",
-    "#86b6ef",
+    "#71a7ef",
     "#52514e",
     "#5598e7",
-    "#c3c2b7"
+    "#b8b7b1"
   ],
   "good": "#2a78d6",
-  "neutral": "#c3c2b7",
+  "neutral": "#8a8878",
   "bad": "#d03b3b",
   "maximum": "#184f95",
   "center": "#5598e7",
   "minimum": "#cde2fb",
   "foreground": "#0b0b0b",
   "foregroundNeutralSecondary": "#52514e",
-  "foregroundNeutralTertiary": "#c3c2b7",
+  "foregroundNeutralTertiary": "#8a8878",
   "background": "#ffffff",
   "backgroundLight": "#e1e0d9",
-  "backgroundNeutral": "#c3c2b7",
+  "backgroundNeutral": "#8a8878",
   "tableAccent": "#e1e0d9",
-  "shapeStroke": "#c3c2b7",
+  "shapeStroke": "#8a8878",
   "textClasses": {
     "callout": {
       "fontFace": "Segoe UI Semibold",
@@ -371,7 +371,7 @@
             },
             "decreaseFill": {
               "solid": {
-                "color": "#86b6ef"
+                "color": "#71a7ef"
               }
             },
             "totalFill": {
@@ -381,7 +381,7 @@
             },
             "otherFill": {
               "solid": {
-                "color": "#c3c2b7"
+                "color": "#8a8878"
               }
             }
           }
@@ -1044,7 +1044,7 @@
             "$id": "disabled",
             "fontColor": {
               "solid": {
-                "color": "#c3c2b7"
+                "color": "#8a8878"
               }
             }
           }
@@ -1108,7 +1108,7 @@
             "$id": "hover",
             "lineColor": {
               "solid": {
-                "color": "#c3c2b7"
+                "color": "#8a8878"
               }
             },
             "weight": 1
@@ -1117,7 +1117,7 @@
             "$id": "selected",
             "lineColor": {
               "solid": {
-                "color": "#c3c2b7"
+                "color": "#8a8878"
               }
             },
             "weight": 1

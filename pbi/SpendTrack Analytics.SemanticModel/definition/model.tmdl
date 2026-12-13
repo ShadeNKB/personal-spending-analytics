@@ -14,7 +14,6 @@ ref table dim_date
 ref table dim_category
 ref table forecast
 ref table backtest
-ref table Bridge
 ref table Size
 ref table Basis
 ref table LoggingSplit

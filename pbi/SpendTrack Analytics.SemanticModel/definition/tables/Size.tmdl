@@ -1,6 +1,7 @@
 table Size
 	lineageTag: de243991-49b2-5c36-8111-a52a2dd941b5
 
+	/// Purchase size group used on pages 3 and 4.
 	column Group
 		dataType: string
 		lineageTag: 2fc2ac81-20dc-5e84-bdfa-58619d30ade6

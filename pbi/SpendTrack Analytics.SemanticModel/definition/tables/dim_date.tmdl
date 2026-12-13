@@ -2,6 +2,7 @@ table dim_date
 	lineageTag: 84eaee99-bf90-5027-85fc-d2977bcb1406
 	dataCategory: Time
 
+	/// Calendar day; the date table's key.
 	column day
 		dataType: dateTime
 		formatString: dd mmm yyyy
@@ -12,6 +13,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Calendar year.
 	column year
 		dataType: int64
 		formatString: 0
@@ -21,6 +23,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Month as yyyy-mm; sorts the month names.
 	column month
 		dataType: string
 		lineageTag: 55bc8381-0fcd-5d7e-a54a-3eb8ca63a5ca
@@ -29,6 +32,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Month name and year, for example Sep 2025.
 	column month_name
 		dataType: string
 		lineageTag: 0903da6a-a330-56dd-b3a8-8384f2a3260a
@@ -38,6 +42,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Short month label for axes, for example Sep '25.
 	column month_short
 		dataType: string
 		lineageTag: d0039a17-b2d4-5f74-a317-0cf9e33caad4
@@ -47,6 +52,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The Monday that starts the day's week.
 	column week_start
 		dataType: dateTime
 		formatString: dd mmm yyyy
@@ -66,6 +72,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Weekday name, Mon to Sun.
 	column dow_name
 		dataType: string
 		lineageTag: 5185d5eb-1099-5761-bad1-38531a03dcfd
@@ -75,6 +82,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// 1 on Saturday and Sunday.
 	column is_weekend
 		dataType: int64
 		formatString: 0
@@ -84,6 +92,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Day of the month, 1 to 31.
 	column day_of_month
 		dataType: int64
 		formatString: 0
@@ -93,6 +102,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// 1st-15th or 16th-end.
 	column month_half
 		dataType: string
 		lineageTag: 0f05cf00-460c-5827-a13a-d39d62b00b7e
@@ -101,6 +111,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// 1 when the data covers the whole month; every average uses full months only.
 	column full_month
 		dataType: int64
 		formatString: 0
@@ -110,6 +121,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Patchy logging (before May 2026) or Same-day logging (May 2026 on), measured per month.
 	column logging_period
 		dataType: string
 		lineageTag: 89da0f31-d2ec-52fa-a85c-0efa7a391c14
@@ -118,6 +130,7 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Short month label with a ▲ when food was over its budget in force that month.
 	column food_month_flag =
 			VAR m = dim_date[month]
 			VAR b = LOOKUPVALUE ( dim_category[budget_in_force], dim_category[category], "Food & Dining" )

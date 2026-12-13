@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 import config  # noqa: E402  (scripts/ is on sys.path when this file runs as a script)
+from model_docs import COLUMN_DOCS, MEASURE_DOCS  # noqa: E402  (descriptions, written as TMDL /// lines)
 MODEL_CSV = config.MODEL_DIR
 OUT = ROOT / "pbi"
 NAME = "SpendTrack Analytics"
@@ -41,11 +42,15 @@ THEME_FILE = "SpendTrackTheme.json"
 DATA_FOLDER = r"C:\path\to\this-repo\data\model"   # what the tracked model says; set the real one in Desktop
 
 # Colour roles (docs/DESIGN.md). One accent for the point of a chart, grey for context, red only for "over budget".
-ACCENT, DARK, MID, LIGHT, GREY, RED = "#2a78d6", "#184f95", "#5598e7", "#86b6ef", "#c3c2b7", "#d03b3b"
+# Skills pass (13 Dec 2026), checked with the dataviz palette validator. ACCENT is for marks: 3:1 on cards and page, and black
+# labels inside a blue bar stay at 4.76:1. ACCENT_TEXT is the same blue, darker, for blue words on the warm-grey page (4.55:1;
+# 5.10:1 on cards): no single blue can do both. The context grey is 3.58:1 as a mark; LIGHT (2.48:1) is always labelled or
+# stated in text; pairs that share a chart are at least delta-E 15 apart; red always carries the ▲ marker.
+ACCENT, DARK, MID, LIGHT, GREY, RED = "#2a78d6", "#184f95", "#5598e7", "#71a7ef", "#8a8878", "#d03b3b"
+ACCENT_TEXT = "#266ec5"
 INK, INK2 = "#0b0b0b", "#52514e"
-MUTED = "#898781"    # darker grey for data marks that carry no label (Q63)
-PALE = "#e1e0d9"     # the benchmark bar on page 6 (Q67)
-PALETTE = [ACCENT, MUTED, DARK, LIGHT, INK2, MID, GREY]   # categorical colours, in this fixed order
+PALE = "#b8b7b1"     # the lightest step of a ramp (benchmark bar, under S$10, batch): 2.01:1, delta-E 15.5 from GREY
+PALETTE = [ACCENT, GREY, DARK, LIGHT, INK2, MID, PALE]   # categorical colours, in this fixed order
 # A true minus sign (U+2212), escaped as a literal, in the negative section of signed formats.
 S0, S2, SIGNED = "\\S$#,0", "\\S$#,0.00", "+\\S$#,0;\\−\\S$#,0;\\S$0"
 
@@ -119,7 +124,7 @@ TOP_DAY_LONG = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "T
 BIG = A02["big_purchases"]
 if BIG["threshold"] != config.BIG_PURCHASE or config.BIG_PURCHASE != 45:
     raise SystemExit(f"reference_answers.json uses a big buy of S${BIG['threshold']}, config.py S${config.BIG_PURCHASE}. The S$45 edge is also in "
-                     "build_db.TICKET_BANDS, reference_answers GROUPS, the Size and Bridge tables, SIZE_COLOURS, page 4's text and sql/09: "
+                     "build_db.TICKET_BANDS, reference_answers GROUPS, the Size table, SIZE_COLOURS, page 4's text and sql/09: "
                      "change them together, then run refresh.py.")
 THIS_MONTH = mon(F10["month"], long=True).split()[0]
 
@@ -160,7 +165,6 @@ SINCE = mon(F04["same_day_months"][0])                                      # "M
 SINCE_M = SINCE[:3]                                                         # "May"
 RECENT_SHORT = f"{SINCE_M} to {mon(F04['same_day_months'][-1])[:3]}"        # "May to Oct" (one period style everywhere)
 IN_FORCE_MON = mon(need("F07_budgets.in_force.as_of", f"{config.WINDOW_END}-01")[:7])   # "Oct 2026": budgets in force then
-SAME_BEFORE = period(need("A05_data_quality.same_day_pct_months_before", [config.WINDOW_START, config.WINDOW_END]))
 # Q11: Subscriptions' first entry, and gaming in that month and the next, stated as facts and checked here.
 SUBS = need("EVIDENCE.subscriptions_start", {})
 SUBS_SINCE = mon(SUBS.get("month") or config.WINDOW_START, long=True)                    # "April 2026"
@@ -204,7 +208,11 @@ SORT_BY = {("dim_date", "month_name"): "month", ("dim_date", "month_short"): "mo
            ("fact_entries", "log_timing"): "log_timing_order", ("fact_entries", "ticket_band"): "ticket_band_order",
            ("backtest", "month_name"): "month", ("forecast", "month_name"): "month"}
 # item stays in the model only as the key that decides a repeat purchase (bought in 6+ months); pages show display_label.
-HIDDEN = {("fact_entries", c) for c in ("id", "item", "habit_key", "created_at", "log_timing_order", "ticket_band_order", "log_group_order")} | {("dim_date", "dow")}
+# day and category are the relationship keys: visuals use dim_date and dim_category instead (BPA: hide foreign keys).
+HIDDEN = {("fact_entries", c) for c in ("id", "day", "category", "item", "habit_key", "created_at", "log_timing_order", "ticket_band_order",
+                                        "log_group_order")} | {("dim_date", "dow")}
+# Helper measures (colour rules, tile notes, chart series and labels): visuals use them; the field list hides them.
+HIDDEN_FOLDERS = {"9 Colour rules", "10 Tile notes", "13 Charts"}
 FORMATS = {"money": S2, "date": "dd mmm yyyy", "int": "0"}
 
 PATCHY, SAMEDAY = '"Patchy logging"', '"Same-day logging"'
@@ -253,13 +261,6 @@ def money(expr, dp=0):
     return f'FORMAT ( {expr}, "{S0 if dp == 0 else S2}" )'
 
 
-def first_or_last_3(measure, order):
-    """Average of a measure over the first (ASC) or last (DESC) three full months, whatever the page shows."""
-    return (
-        "VAR months =\n    CALCULATETABLE ( VALUES ( dim_date[month] ), REMOVEFILTERS ( dim_date ), dim_date[full_month] = 1 )\n"
-        f"VAR pick = TOPN ( 3, months, dim_date[month], {order} )\n"
-        f"RETURN\n    AVERAGEX ( pick, CALCULATE ( {measure}, ALLEXCEPT ( dim_date, dim_date[month] ) ) )")
-
 
 def colour(condition, yes, no):
     return f'IF ( {condition}, "{yes}", "{no}" )'
@@ -273,12 +274,9 @@ def bands(orders):
     return f"fact_entries[ticket_band_order] IN {{ {', '.join(str(o) for o in orders)} }}"
 
 
-WEEKDAY_MEDIAN = f"CALCULATE ( MEDIANX ( VALUES ( dim_date[day] ), [Spend (0 if none)] ), {FULL} )"
 BUDGETED = "FILTER ( VALUES ( dim_category[category] ), [Budget] > 0 )"
 # A repeat purchase is an item bought in 6+ of the full months; rows show its generic display label (Q3).
 HABIT_FILTER = f"KEEPFILTERS ( FILTER ( VALUES ( fact_entries[habit_key] ), [Months bought] >= {HABIT_MIN} ) )"
-HABITS = ('FILTER (\n        SUMMARIZE ( FILTER ( fact_entries, fact_entries[flow] = "spend" ), fact_entries[habit_key], fact_entries[category] ),\n'
-          f"        [Months bought] >= {HABIT_MIN}\n    )")
 # Budget categories exclude saving and the placeholders (Q22); every month is judged on the budget in force at the window's end.
 BUDGET_RULE = ("CALCULATE (\n    SUM ( dim_category[budget_in_force] ),\n    KEEPFILTERS ( dim_category[budget_in_force] > 0 ),\n"
                f"    KEEPFILTERS ( NOT {in_list('dim_category[category]', BUDGET_EXCLUDED)} )\n)")
@@ -315,22 +313,14 @@ MEASURES = [
     ("1 Core", "Months", "0", "COUNTROWS ( VALUES ( dim_date[month] ) )"),
     # Monthly averages always use full months only (Aug 2025 and the export month are partial), on any page.
     ("1 Core", "Avg monthly spend", S0, f"CALCULATE ( DIVIDE ( [Spend], [Months] ), {FULL} )"),
-    ("1 Core", "Median month", S0, f"CALCULATE ( MEDIANX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), {FULL} )"),
-    ("1 Core", "Lowest month", S0, f"CALCULATE ( MINX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), {FULL} )"),
-    ("1 Core", "Highest month", S0, f"CALCULATE ( MAXX ( VALUES ( dim_date[month] ), [Spend (0 if none)] ), {FULL} )"),
     # Investing is only ever shown as a share of money logged, never in S$ (Q6, Q10, Q14).
     ("1 Core", "Invested share of money logged", "0%", f"CALCULATE ( DIVIDE ( [Invested], [Invested] + [Spend] ), {FULL} )"),
     ("1 Core", "Invested share, patchy logging", "0%", f"CALCULATE ( [Invested share of money logged], dim_date[logging_period] = {PATCHY} )"),
     ("1 Core", "Invested share, same-day logging", "0%", f"CALCULATE ( [Invested share of money logged], dim_date[logging_period] = {SAMEDAY} )"),
     ("1 Core", "Spend per calendar day", S2, "DIVIDE ( [Spend (0 if none)], COUNTROWS ( dim_date ) )"),
-    ("1 Core", "Share of spend", "0.0%", "DIVIDE ( [Spend], CALCULATE ( [Spend], ALLSELECTED ( fact_entries ), ALLSELECTED ( dim_category ) ) )"),
-    ("1 Core", "Share of purchases", "0.0%", "DIVIDE ( [Purchases], CALCULATE ( [Purchases], ALLSELECTED ( fact_entries ), ALLSELECTED ( dim_category ) ) )"),
-    ("2 Trend", "First 3 months average", S0, first_or_last_3("[Spend (0 if none)]", "ASC")),
-    ("2 Trend", "Last 3 months average", S0, first_or_last_3("[Spend (0 if none)]", "DESC")),
     ("2 Trend", "Logged days", "0", "DISTINCTCOUNT ( fact_entries[day] )"),
     ("2 Trend", "Logged days a month, patchy logging", "0", f"CALCULATE ( AVERAGEX ( VALUES ( dim_date[month] ), [Logged days] ), dim_date[logging_period] = {PATCHY}, {FULL} )"),
     ("2 Trend", "Logged days a month, same-day logging", "0", f"CALCULATE ( AVERAGEX ( VALUES ( dim_date[month] ), [Logged days] ), dim_date[logging_period] = {SAMEDAY}, {FULL} )"),
-    ("2 Trend", f"Median {TOP_DAY_LONG}", S0, f'CALCULATE ( MEDIANX ( VALUES ( dim_date[day] ), [Spend (0 if none)] ), dim_date[dow_name] = "{TOP_DAY}", {FULL} )'),
     # Q42: this month counts full days only; the export day itself is incomplete.
     ("3 This month", "Last full day", "dd mmm yyyy", LAST_DAY_DAX),
     ("3 This month", "Spent this month so far", S0, (
@@ -339,64 +329,35 @@ MEASURES = [
     ("3 This month", "Next-month forecast", S0, "MAX ( forecast[forecast] )"),
     ("3 This month", "Forecast range", "", f'{money("MAX ( forecast[low] )")} & " to " & {money("MAX ( forecast[high] )")}'),
     ("4 Drivers", "Purchases per month", "0.0", "DIVIDE ( [Purchases], [Months] )"),
-    ("4 Drivers", "Avg ticket", S2, "DIVIDE ( [Spend], [Purchases] )"),
-    ("4 Drivers", "Median ticket", S2, 'CALCULATE ( MEDIAN ( fact_entries[amount] ), fact_entries[flow] = "spend" )'),
     ("4 Drivers", "Spend per month, patchy logging", S0, f"CALCULATE ( [Avg monthly spend], dim_date[logging_period] = {PATCHY} )"),
     ("4 Drivers", "Spend per month, same-day logging", S0, f"CALCULATE ( [Avg monthly spend], dim_date[logging_period] = {SAMEDAY} )"),
     ("4 Drivers", "Change in monthly spend", SIGNED, "[Spend per month, same-day logging] - [Spend per month, patchy logging]"),
     ("4 Drivers", "Purchases per month, patchy logging", "0", f"CALCULATE ( [Purchases per month], dim_date[logging_period] = {PATCHY}, {FULL} )"),
     ("4 Drivers", "Purchases per month, same-day logging", "0", f"CALCULATE ( [Purchases per month], dim_date[logging_period] = {SAMEDAY}, {FULL} )"),
-    ("4 Drivers", "Avg ticket, patchy logging", S2, "DIVIDE ( [Spend per month, patchy logging], [Purchases per month, patchy logging] )"),
-    ("4 Drivers", "Avg ticket, same-day logging", S2, "DIVIDE ( [Spend per month, same-day logging], [Purchases per month, same-day logging] )"),
     # The bridge splits the rise by purchase size (band order, so the band wording can change freely).
-    ("4 Drivers", "Bridge value", S0, (
-        "VAR o = SELECTEDVALUE ( Bridge[Order] )\nVAR pick =\n    FILTER ( VALUES ( fact_entries[ticket_band_order] ), SWITCH ( o,\n"
-        + ",\n".join(f"        {o}, {bands(GROUP_ORDERS[o])}" for o in GROUP_ORDERS) + " ) )\n"
-        "RETURN\n    CALCULATE ( [Spend per month, same-day logging], pick ) - CALCULATE ( [Spend per month, patchy logging], pick )")),
-    ("4 Drivers", "Big purchases", "#,0", f"CALCULATE ( [Purchases], fact_entries[amount] >= {BIG['threshold']} )"),
-    ("4 Drivers", "Spend share of big purchases", "0%", f"DIVIDE ( CALCULATE ( [Spend], fact_entries[amount] >= {BIG['threshold']} ), [Spend] )"),
-    ("5 Habits", "Months bought", "0", 'COUNTROWS ( SUMMARIZE ( FILTER ( fact_entries, fact_entries[flow] = "spend" ), dim_date[month] ) )'),
+    ("5 Habits", "Months bought", "0", 'CALCULATE ( COUNTROWS ( SUMMARIZE ( fact_entries, dim_date[month] ) ), KEEPFILTERS ( fact_entries[flow] = "spend" ) )'),
     ("5 Habits", "Habit: months bought", "0", f"VAR n = CALCULATE ( [Months bought], {HABIT_FILTER} )\nRETURN\n    IF ( n >= {HABIT_MIN}, n )"),
-    ("5 Habits", "Habit: spend per month", S0, f"IF ( NOT ISBLANK ( [Habit: months bought] ), CALCULATE ( [Avg monthly spend], {HABIT_FILTER} ) )"),
     ("5 Habits", "Habit: share of spending", "0%", (
         f"IF ( NOT ISBLANK ( [Habit: months bought] ),\n    DIVIDE ( CALCULATE ( [Spend], {HABIT_FILTER}, {FULL} ), CALCULATE ( [Spend], REMOVEFILTERS ( fact_entries ), {FULL} ) ) )")),
-    ("5 Habits", "Habit count", "0", f"CALCULATE ( COUNTROWS ( {HABITS} ), {FULL} )"),
-    ("5 Habits", "Habit share of spend", "0%", f"CALCULATE (\n    VAR habits =\n        {HABITS}\n    RETURN\n        DIVIDE ( SUMX ( habits, [Spend] ), [Spend] ),\n    {FULL}\n)"),
     ("6 Budget", "Budget", S0, BUDGET_RULE),
     ("6 Budget", "Over budget", "0", "VAR b = [Budget]\nRETURN\n    IF ( b > 0 && [Spend] > b, 1 )"),
     # Budgets are judged on the same-day-logging months: they are the completely logged ones.
     ("6 Budget", "Recent minus budget", SIGNED, "IF ( [Budget] > 0, [Spend per month, same-day logging] - [Budget] )"),
     ("6 Budget", "Categories over budget, recent", "0", f"COUNTROWS ( FILTER ( {BUDGETED}, [Recent minus budget] > 0 ) )"),
     ("6 Budget", "Budgeted categories", "0", f"COUNTROWS ( {BUDGETED} )"),
-    ("7 Forecast", "Backtest: actual", S0, "AVERAGE ( backtest[actual] )"),
-    ("7 Forecast", "Backtest: forecast made beforehand", S0, f"CALCULATE ( AVERAGE ( backtest[predicted] ), {CHOSEN} )"),
     ("7 Forecast", "Typical error (MAE)", S0, "AVERAGE ( backtest[abs_error] )"),
     ("7 Forecast", "Typical error, chosen method", S0, f"CALCULATE ( AVERAGE ( backtest[abs_error] ), {CHOSEN} )"),
     ("7 Forecast", "Typical error as a share of the month", "0%", f"CALCULATE ( AVERAGEX ( backtest, DIVIDE ( backtest[abs_error], backtest[actual] ) ), {CHOSEN} )"),
     ("7 Forecast", "Worst miss", S0, f"CALCULATE ( MAX ( backtest[abs_error] ), {CHOSEN} )"),
-    ("7 Forecast", "Test months", "0", f"CALCULATE ( DISTINCTCOUNT ( backtest[month] ), {CHOSEN} )"),
     ("8 Data quality", "Entries", "#,0", "VAR d = [Last full day]\nRETURN\n    CALCULATE ( COUNTROWS ( fact_entries ), KEEPFILTERS ( dim_date[day] <= d ) )"),
     ("8 Data quality", "Same-day share", "0%", 'DIVIDE ( CALCULATE ( [Entries], fact_entries[log_timing] = "Same day" ), [Entries] )'),
-    ("8 Data quality", "Same-day share, same-day months", "0%", f"CALCULATE ( [Same-day share], dim_date[logging_period] = {SAMEDAY}, dim_date[full_month] = 1 )"),
-    ("8 Data quality", "Same-day share, patchy months (excl. batch)", "0%", (
-        f'CALCULATE ( [Same-day share], dim_date[logging_period] = {PATCHY}, dim_date[full_month] = 1, fact_entries[log_timing] <> "Batch-entered" )')),
-    ("8 Data quality", "Batch-entered entries", "#,0", 'CALCULATE ( [Entries], fact_entries[log_timing] = "Batch-entered" )'),
     ("12 Evidence", "Purchases a month by size, before", "0.0", group_rule(f"dim_date[logging_period] = {PATCHY}")),
     ("12 Evidence", "Purchases a month by size, after", "0.0", group_rule(f"dim_date[logging_period] = {SAMEDAY}")),
-    ("12 Evidence", "Top day share of spend", "0%", f'DIVIDE ( CALCULATE ( [Spend], dim_date[dow_name] = "{TOP_DAY}" ), [Spend] )'),
     ("12 Evidence", "Food a month, recent", S0, 'CALCULATE ( [Spend per month, same-day logging], dim_category[category] = "Food & Dining" )'),
     # Page 7 tracking numbers (Q36 to Q39): one number per change, the same-day-logging months as today's value.
-    ("12 Evidence", "Food months over new budget", "", months_over('dim_category[category] = "Food & Dining"', FOOD_NEW)),
-    ("12 Evidence", "Subscriptions months over new budget", "", months_over('dim_category[category] = "Subscriptions"', SUBS_NEW)),
     ("12 Evidence", "Discretionary big spend", S0, f"CALCULATE ( [Spend], {DISC}, fact_entries[amount] >= {BIG['threshold']} ) + 0"),
-    ("12 Evidence", "Discretionary big spend a month, recent", S0, f"CALCULATE ( DIVIDE ( [Discretionary big spend], [Months] ), {RECENT_FULL} )"),
-    ("12 Evidence", "Discretionary big spend a month, all months", S0, f"CALCULATE ( DIVIDE ( [Discretionary big spend], [Months] ), {FULL} )"),
     # Q18: one definition everywhere, as local flags (no item text in DAX).
     ("12 Evidence", "Ride-hailing", S0, "CALCULATE ( [Spend], fact_entries[is_ride_hailing] = 1 ) + 0"),
-    ("12 Evidence", "Ride-hailing trips", "0", "CALCULATE ( [Purchases], fact_entries[is_ride_hailing] = 1 ) + 0"),
-    ("12 Evidence", "Fast food", S0, "CALCULATE ( [Spend], fact_entries[is_fast_food] = 1 ) + 0"),
-    ("12 Evidence", "Ride-hailing a month, recent", S0, f"CALCULATE ( DIVIDE ( [Ride-hailing], [Months] ), {RECENT_FULL} )"),
-    ("12 Evidence", "Ride-hailing trips a week, recent", "0.0", f"CALCULATE ( DIVIDE ( [Ride-hailing trips], COUNTROWS ( dim_date ) / 7 ), {RECENT_FULL} )"),
     # Design pass (27 Nov 2026): each logging period is its own series, so the legend names the periods and each
     # period's average is drawn over its own months only (pages 1 and 4).
     ("13 Charts", "Spend, before", S0, f"CALCULATE ( [Spend], dim_date[logging_period] = {PATCHY} )"),
@@ -498,7 +459,6 @@ MEASURES = [
     ("9 Colour rules", "Colour: month over budget", "", colour("[Over budget] = 1", RED, GREY)),
     ("9 Colour rules", "Colour: chosen method", "", (
         f'SWITCH ( TRUE (),\n    MAX ( backtest[chosen] ) = 1, "{ACCENT}",\n    MAX ( backtest[method] ) = "{BENCH}", "{PALE}",\n    "{GREY}"\n)')),
-    ("9 Colour rules", "Colour: same-day months", "", colour(f"MAX ( dim_date[logging_period] ) = {SAMEDAY}", ACCENT, GREY)),
     # Design pass: page 7's months over a proposed line are the point of each chart, so they take the accent (blue);
     # red stays for budgets in force (Q23).
     ("9 Colour rules", "Colour: food over new budget", "", colour(f"[Spend] > {FOOD_NEW}", ACCENT, GREY)),
@@ -511,63 +471,29 @@ MEASURES = [
         "VAR r = RANKX ( ALLSELECTED ( fact_entries[display_label] ), [Habit: share of spending],, DESC )\nRETURN\n    "
         + colour("r <= 2", ACCENT, GREY))),
     # One line of context under each number tile, built from live measures so it can never go stale.
-    ("10 Tile notes", "Note: typical month", "", f'"median " & {money("[Median month]")} & " · range " & {money("[Lowest month]")} & " to " & {money("[Highest month]")}'),
     ("10 Tile notes", "Note: invested", "", f'FORMAT ( [Invested share, patchy logging], "0%" ) & " before {SINCE_M}  ·  of money logged"'),
     ("10 Tile notes", "Note: this month", "", f'"pace " & {money("[Run-rate this month]")} & " vs forecast " & {money("[Next-month forecast]")}'),
-    ("10 Tile notes", "Top category spend", S0, "MAXX ( ALLSELECTED ( dim_category[category] ), [Avg monthly spend] )"),
-    ("10 Tile notes", "Note: top category", "", (
-        "VAR t = TOPN ( 1, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )\nRETURN\n"
-        '    CONCATENATEX ( t, dim_category[category], ", " ) & " · " & FORMAT ( DIVIDE ( [Top category spend], [Avg monthly spend] ), "0%" ) & " of spending"')),
-    ("10 Tile notes", "Top 3 share of spend", "0%", (
-        "VAR t = TOPN ( 3, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )\nRETURN\n    DIVIDE ( SUMX ( t, [Avg monthly spend] ), [Avg monthly spend] )")),
-    ("10 Tile notes", "Note: top 3", "", (
-        "VAR t = TOPN ( 3, ALLSELECTED ( dim_category[category] ), [Avg monthly spend], DESC )\nRETURN\n"
-        '    CONCATENATEX ( t, dim_category[category], ", ", [Avg monthly spend], DESC )')),
-    ("10 Tile notes", "Note: habits", "", f'[Habit count] & " items bought in {HABIT_MIN} or more of the {N_MONTHS} months"'),
-    ("10 Tile notes", f"Note: median {TOP_DAY_LONG}", "", (
-        'VAR t =\n    ADDCOLUMNS (\n        FILTER ( ALL ( dim_date[dow_name] ), dim_date[dow_name] IN { "Mon", "Tue", "Wed", "Thu" } ),\n'
-        f'        "@m", {WEEKDAY_MEDIAN}\n    )\nRETURN\n'
-        f'    "Mon to Thu medians: " & {money("MINX ( t, [@m] )")} & " to " & {money("MAXX ( t, [@m] )")}')),
-    ("10 Tile notes", "Note: big purchases", "", (
-        f'[Big purchases] & " of " & FORMAT ( [Purchases], "#,0" ) & " purchases cost {sd(BIG["threshold"])} or more"')),
-    ("10 Tile notes", "Note: average purchase", "", f'"median " & {money("[Median ticket]", 2)} & " · big buys pull the average up"'),
     ("10 Tile notes", "Note: spend before", "", (
         f'{money("[Spend per month, patchy logging]")} & " a month before {SINCE_M}  ·  +" & '
         'FORMAT ( DIVIDE ( [Change in monthly spend], [Spend per month, patchy logging] ), "0%" )')),
     ("10 Tile notes", "Note: purchases before", "", (
         f'FORMAT ( [Purchases per month, patchy logging], "0" ) & " a month before {SINCE_M}  ·  +" & '
         'FORMAT ( DIVIDE ( [Purchases per month, same-day logging], [Purchases per month, patchy logging] ) - 1, "0%" )')),
-    ("10 Tile notes", "Note: ticket before", "", f'{money("[Avg ticket, patchy logging]", 2)} & " before · extra small buys pull it down"'),
-    ("10 Tile notes", "Note: logged days", "", f'FORMAT ( [Logged days a month, patchy logging], "0" ) & " a month in {EARLY}"'),
     ("10 Tile notes", "Note: budget total", "", (
         '[Budgeted categories] & " categories  ·  spending is " & FORMAT ( DIVIDE ( [Spend per month, same-day logging], [Budget] ), "0%" ) & " of it"')),
-    ("10 Tile notes", "Note: spend against budget", "", 'FORMAT ( DIVIDE ( [Spend per month, same-day logging], [Budget] ), "0%" ) & " of the budget total"'),
     ("10 Tile notes", "Note: categories over", "", f'CONCATENATEX ( FILTER ( {BUDGETED}, [Recent minus budget] > 0 ), dim_category[category], ", ", [Recent minus budget], DESC )'),
     ("10 Tile notes", "Note: forecast", "", (
         f'"range " & [Forecast range] & " · held in {EV["forecast"]["held_within_typical_error"]} of {EV["forecast"]["test_months"]} past months"')),
     ("10 Tile notes", "Note: typical error", "", (
         f'FORMAT ( [Typical error as a share of the month], "0%" ) & " of a month\'s spend on average  ·  worst " & {money("[Worst miss]")} & " in {mon(A08["worst_month"])}"')),
-    ("10 Tile notes", "Note: worst miss", "", (
-        f'VAR worst = [Worst miss]\nRETURN\n    CALCULATE ( MAX ( backtest[month_name] ), {CHOSEN}, backtest[abs_error] = worst ) & " · typical error without {mon(A08["worst_month"], long=True).split()[0]}: {sd(A08["mae_without_worst"])}"')),
-    ("10 Tile notes", "Note: same-day before", "", f'FORMAT ( [Same-day share, patchy months (excl. batch)], "0%" ) & " in {SAME_BEFORE} · earlier months were typed in later"'),
-    ("10 Tile notes", "Note: batch", "", f'"typed in during {mon(A05["batch_entered_on"][:7])}, for {period([A05["batch_first_day"][:7], A05["batch_last_day"][:7]])}"'),
-    ("10 Tile notes", "Note: entries", "", f'FORMAT ( CALCULATE ( [Purchases], {FULL} ), "#,0" ) & " purchases in full months; the rest: investing, part months"'),
-    ("10 Tile notes", "Note: top day share", "", '"of all spending · " & FORMAT ( DIVIDE ( 1, 7 ), "0%" ) & " if every day cost the same"'),
     ("10 Tile notes", "Note: food recent", "", f'"budget {sd(FOOD_INF)}  ·  " & {money(f"[Food a month, recent] - {FOOD_INF}")} & " a month over"'),
     ("10 Tile notes", "Note: food months over", "", (
         f'"every month since {SINCE_M}, against a {sd(FOOD_INF)} budget"'
         if need("F07_budgets.in_force.food_months_over_last6") == len(F04["same_day_months"])
         else f'"{need("F07_budgets.in_force.food_months_over_last6")} of {len(F04["same_day_months"])} months since {SINCE_M}, against a {sd(FOOD_INF)} budget"')),
-    ("10 Tile notes", "Note: food over new budget", "", (
-        f'"subscriptions over {sd(SUBS_NEW)}: " & [Subscriptions months over new budget] & " · food at {sd(FOOD_INF)}: {DEC["food_months_over_old_budget_last6"]} of {N_RECENT}"')),
-    ("10 Tile notes", "Note: discretionary", "", f'"aim: under {sd(DISC_AIM)} a month · all {N_MONTHS} months " & {money("[Discretionary big spend a month, all months]")}'),
-    ("10 Tile notes", "Note: ride-hailing", "", f'"aim: under {sd(RIDE_AIM)} a month · now " & FORMAT ( [Ride-hailing trips a week, recent], "0.0" ) & " trips a week"'),
 ]
 
 CALC_TABLES = {
-    # The rise, split by purchase size; the waterfall's total is the whole rise.
-    "Bridge": ({"Step": "text", "Order": "int"}, {"Step": "Order"},
-               'DATATABLE ( "Step", STRING, "Order", INTEGER, { { "Under S$10", 1 }, { "S$10 to S$45", 2 }, { "S$45 or more", 3 } } )'),
     "Size": ({"Group": "text", "Order": "int"}, {"Group": "Order"},
              'DATATABLE ( "Group", STRING, "Order", INTEGER, { { "Under S$10", 1 }, { "S$10 to S$45", 2 }, { "S$45 or more", 3 } } )'),
     # Page 3: the two things each size is a share of.
@@ -584,9 +510,14 @@ def indent(text, tabs):
     return "\n".join("\t" * tabs + line for line in text.split("\n"))
 
 
+def doc_lines(table, col):
+    """The TMDL description line for a column, if it has one (every visible column must: check_model_docs)."""
+    return [f"\t/// {COLUMN_DOCS[(table, col)]}"] if (table, col) in COLUMN_DOCS else []
+
+
 def column_block(table, col, kind, calculated=False):
     dtype = M_TYPES[kind][0]
-    lines = [f"\tcolumn {q(col)}", f"\t\tdataType: {dtype}"]
+    lines = doc_lines(table, col) + [f"\tcolumn {q(col)}", f"\t\tdataType: {dtype}"]
     if kind in FORMATS:
         lines.append(f"\t\tformatString: {FORMATS[kind]}")
     if (table, col) in HIDDEN or (calculated and col == "Order"):
@@ -637,16 +568,18 @@ def table_tmdl(table, cols):
     parts.append("")
     if table == "fact_entries":
         for folder, name, fmt, dax in MEASURES:
-            m = [f"\tmeasure {q(name)} =", indent(dax, 3)]
+            m = [f"\t/// {MEASURE_DOCS[name]}", f"\tmeasure {q(name)} =", indent(dax, 3)]
             if fmt:
                 m.append(f"\t\tformatString: {fmt}")
+            if folder in HIDDEN_FOLDERS:
+                m.append("\t\tisHidden")
             m += [f"\t\tdisplayFolder: {folder}", f"\t\tlineageTag: {tag('measure', name)}", ""]
             parts.append("\n".join(m))
     for col, kind in cols.items():
         parts += [column_block(table, col, kind), ""]
     for t, col, kind, sort, dax in CALC_COLUMNS:
         if t == table:
-            lines = [f"\tcolumn {q(col)} =", indent(dax, 3), f"\t\tdataType: {M_TYPES[kind][0]}"]
+            lines = doc_lines(table, col) + [f"\tcolumn {q(col)} =", indent(dax, 3), f"\t\tdataType: {M_TYPES[kind][0]}"]
             if (table, col) in HIDDEN:
                 lines.append("\t\tisHidden")
             lines += [f"\t\tlineageTag: {tag(table, col)}", "\t\tsummarizeBy: none"]
@@ -802,7 +735,7 @@ SEGOE, SEMIBOLD = "Segoe UI", "Segoe UI Semibold"
 TEXT = {
     # Design pass (27 Nov 2026): one type scale for the whole report. Kicker 9 (page and stage in the accent),
     # headline 22, deck 12 in grey, chart titles 13 and subtitles 10 (theme), panel text 10, footer 10.5, source 9.
-    "kicker": {"fontSize": "9pt", "fontFamily": SEMIBOLD, "color": ACCENT},
+    "kicker": {"fontSize": "9pt", "fontFamily": SEMIBOLD, "color": ACCENT_TEXT},
     "eyebrow": {"fontSize": "9pt", "fontFamily": SEGOE, "color": INK2},
     "question": {"fontSize": "22pt", "fontFamily": SEMIBOLD, "color": INK},
     "answer": {"fontSize": "12pt", "fontFamily": SEGOE, "color": INK2},
@@ -812,7 +745,7 @@ TEXT = {
     "panel": {"fontSize": "10pt", "fontFamily": SEGOE, "color": INK},
     "term": {"fontSize": "10pt", "fontFamily": SEMIBOLD, "color": INK},
     "body": {"fontSize": "10.5pt", "fontFamily": SEGOE, "color": INK},
-    "accent": {"fontSize": "10.5pt", "fontFamily": SEMIBOLD, "color": ACCENT},
+    "accent": {"fontSize": "10.5pt", "fontFamily": SEMIBOLD, "color": ACCENT_TEXT},
     "small": {"fontSize": "9pt", "fontFamily": SEGOE, "color": INK2},
     "dot_blue": {"fontSize": "9pt", "fontFamily": SEGOE, "color": ACCENT},
     "dot_light": {"fontSize": "9pt", "fontFamily": SEGOE, "color": LIGHT},
@@ -1012,7 +945,7 @@ def refline(value, label, colour, style, pos="left", vpos="above", rid="1"):
     """A constant line; its meaning goes in the subtitle, because line labels collide with bar labels."""
     return props({"id": rid}, show=lit(True), value=lit(float(value)), lineColor=solid(colour), style=lit(style), displayName=lit(label),
                  dataLabelShow=lit(False), dataLabelText=lit("Name"), dataLabelHorizontalPosition=lit(pos), dataLabelVerticalPosition=lit(vpos),
-                 dataLabelColor=solid(INK2), position=lit("front"))
+                 dataLabelColor=solid(INK2), position=lit("front"), transparency=lit(0.0))
 
 
 def p_phrase(p):
@@ -1339,7 +1272,7 @@ def pages():
                         "y1AxisReferenceLine": [props({"id": "1"}, show=lit(True), value=lit(1 / 7), lineColor=solid(INK2), style=lit("dashed"),
                                                       displayName=lit("One in seven"), dataLabelShow=lit(True), dataLabelText=lit("Name"),
                                                       dataLabelHorizontalPosition=lit("right"), dataLabelVerticalPosition=lit("above"),
-                                                      dataLabelColor=solid(INK2), position=lit("front"))]},
+                                                      dataLabelColor=solid(INK2), position=lit("front"), transparency=lit(0.0))]},
                title=f"{TOP_DAY_LONG} carries {sat_share:.0f}% of spending, almost twice its one-in-seven share",
                subtitle=(f"Share of spending by day of the week. Unlikely to be chance: a {TOP_DAY_LONG} cost {_TP:.1f} times an average other "
                          f"day before {SINCE}, and {_TS:.1f} times after."),
@@ -1374,6 +1307,7 @@ def pages():
                sort=sort_by(MONTH_SHORT, "Ascending"),
                objects={"valueAxis": [props(show=lit(False), gridlineShow=lit(False), secShow=lit(False), start=lit(0.0), end=lit(35.0))],
                         "legend": [props(show=lit(True), position=lit("Top"), legendMarkerRendering=lit("lineAndMarker"))],
+                        # Month labels at 8 pt: at 9 pt (tried 13 Dec 2026) Desktop cut "Nov", "May" and "Aug" to "N...", "M...", "A...".
                         "categoryAxis": [props(innerPadding=lit(25), preferredCategoryWidth=lit(16.0), fontSize=lit(8.0))],
                         "dataPoint": [props(series("Days with an entry, before"), fill=solid(GREY)), props(series("Days with an entry, since"), fill=solid(ACCENT)),
                                       props(series("Average days in each period"), fill=solid(INK2)), carrier("Chart labels: page 4", 10.0)["dataPoint"]],
@@ -1660,9 +1594,12 @@ def build_report(base, P):
         data = [v["name"] for v in visuals if v["visual"]["visualType"] not in ("textbox", "shape")]
         page["visualInteractions"] = [{"source": a, "target": b, "type": "NoFilter"} for a in data for b in data if a != b]
         write_json(d / "pages" / pname / "page.json", page)
+        # Tab order (keyboard and screen reader) follows the reading order: rows of 40 px, then left to right.
+        # The drawing order (z) stays the list order, so what sits on top is unchanged.
+        reading = {v["name"]: r for r, v in enumerate(sorted(visuals, key=lambda v: (round(v["position"]["y"] / 40), v["position"]["x"])))}
         for i, v in enumerate(visuals):
             v["position"]["z"] = i * 1000
-            v["position"]["tabOrder"] = i * 1000
+            v["position"]["tabOrder"] = reading[v["name"]] * 1000
             write_json(d / "pages" / pname / "visuals" / v["name"] / "visual.json", v)
     write_json(d / "pages" / "pages.json", {"$schema": SCHEMA + "item/report/definition/pagesMetadata/1.1.0/schema.json",
                                             "pageOrder": order, "activePageName": order[0]})
@@ -1691,6 +1628,20 @@ def check_alt_text(P):
     bare = [f"{pname}/{v['name']}" for pname, _, _, vs in P for v in vs if '"altText"' not in json.dumps(v)]
     if bare:
         raise SystemExit("Visuals without alt text: " + ", ".join(bare))
+
+
+def check_model_docs():
+    """Every measure and every visible column is described, and no description names something the model lacks."""
+    names = [n for _, n, _, _ in MEASURES]
+    cols = ([(t, c) for t, cs in TABLES.items() for c in cs] + [(t, c) for t, c, *_ in CALC_COLUMNS]
+            + [(t, c) for t, (cs, _, _) in CALC_TABLES.items() for c in cs])
+    visible = [k for k in cols if k not in HIDDEN and not (k[0] in CALC_TABLES and k[1] == "Order")]
+    missing = [n for n in names if n not in MEASURE_DOCS] + [f"{t}[{c}]" for t, c in visible if (t, c) not in COLUMN_DOCS]
+    stale = [n for n in MEASURE_DOCS if n not in names] + [f"{t}[{c}]" for t, c in COLUMN_DOCS if (t, c) not in cols]
+    bad = [k for k, v in [*MEASURE_DOCS.items(), *COLUMN_DOCS.items()] if "\n" in v or not v.strip()]
+    if missing or stale or bad:
+        raise SystemExit(f"scripts/model_docs.py: no description for {missing}; a description for nothing in the model: {stale}; "
+                         f"empty or multi-line: {bad}")
 
 
 def check_no_item_names():
@@ -1740,6 +1691,7 @@ def remove_generated(path, tries=5):
 def main():
     P = pages()            # every guard on the page text runs before any file is touched
     check_alt_text(P)
+    check_model_docs()
     move_old_project()
     for sub in (f"{NAME}.Report", f"{NAME}.SemanticModel"):
         target = OUT / sub

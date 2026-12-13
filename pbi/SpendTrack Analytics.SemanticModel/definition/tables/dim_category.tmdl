@@ -1,6 +1,7 @@
 table dim_category
 	lineageTag: 9b15bafc-33eb-540e-9032-b37dd62d24ac
 
+	/// Spending category from the app.
 	column category
 		dataType: string
 		lineageTag: 68f28bd3-a3a5-57cf-83ae-f54d856cc3d4
@@ -9,6 +10,7 @@ table dim_category
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The app's monthly budget at the time of the backup.
 	column monthly_budget
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -18,6 +20,7 @@ table dim_category
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The monthly budget in force on 31 Oct 2026, the last day of the window.
 	column budget_in_force
 		dataType: decimal
 		formatString: \S$#,0.00
@@ -27,6 +30,7 @@ table dim_category
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Category name with a ▲ when its average since May 2026 is over its budget in force.
 	column category_flag =
 			VAR c = dim_category[category]
 			VAR b = dim_category[budget_in_force]
